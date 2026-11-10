@@ -1,0 +1,10 @@
+{
+  "account": "own",
+  "machine": "cpu",
+  "internet": true,
+  "pip": ["py7zr==1.0.0"],
+  "steps": [
+    [{"gpu": null, "cmd": "scripts/prepare_scenes.py --config configs/prepare/eth3d_width_518.json --data-root {OUT}/data --raw-root /tmp/eth3d_raw --scenes courtyard"}],
+    [{"gpu": null, "cmd": "scripts/build_tuples.py --config configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --data-root {OUT}/data"}]
+  ]
+}

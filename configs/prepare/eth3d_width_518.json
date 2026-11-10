@@ -1,0 +1,10 @@
+{
+  "dataset": "eth3d",
+  "scenes": ["courtyard", "delivery_area", "electro", "facade", "kicker", "meadow", "office",
+             "pipes", "playground", "relief", "relief_2", "terrace", "terrains"],
+  "url_template": "https://www.eth3d.net/data/{scene}_{kind}.7z",
+  "archive_subdirs": {"dslr_jpg": "images", "dslr_depth": "ground_truth_depth"},
+  "image_width": 518,
+  "size_multiple": 14,
+  "footprint": {"depth_min_valid_frac": 0.02, "depth_max_rel_spread": 0.05, "rows_per_chunk": 32}
+}

@@ -1,0 +1,12 @@
+{
+  "account": "friend2",
+  "machine": "gpu_t4x2",
+  "internet": true,
+  "pip": ["--no-deps git+https://github.com/facebookresearch/vggt@a288dd0f14786c93483e45524328726ab7b1b4ce", "einops"],
+  "kernel_sources": ["georeflect-eth3d-518-prep-friend2-wave1", "georeflect-eth3d-518-prep-friend2-wave2"],
+  "steps": [
+    [{"gpu": null, "cmd": "scripts/fetch_checkpoint.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json"}],
+    [{"gpu": 0, "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --data-roots /kaggle/input --out-root {OUT}/backbone --shard 0 --num-shards 2"},
+     {"gpu": 1, "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --data-roots /kaggle/input --out-root {OUT}/backbone --shard 1 --num-shards 2"}]
+  ]
+}

@@ -7,10 +7,13 @@ name = "georeflect"
 version = "0.0.1"
 description = "Diagnosis-conditioned selective repair of feed-forward multi-view geometry"
 requires-python = ">=3.9"
-dependencies = ["numpy", "torch"]
+dependencies = ["numpy", "torch", "pandas", "pillow"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+data = ["py7zr"]
+kaggle = ["kaggle"]
+report = ["matplotlib"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
