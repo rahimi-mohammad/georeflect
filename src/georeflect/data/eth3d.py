@@ -7,7 +7,7 @@ import torch
 from PIL import Image
 
 from georeflect.data.cameras import CAMERA_MODELS, corner_to_center_K, scaled_pinhole_corner, vggt_output_hw
-from georeflect.data.colmap import read_cameras_txt, read_images_txt, read_points3d_txt
+from georeflect.data.colmap import read_cameras_txt, read_images_txt, read_points3d_txt, sfm_depth_ratios
 from georeflect.data.datasets import DATASETS, PrepareConfig, download, extract_7z
 from georeflect.data.resample import resample_view
 from georeflect.data.scene import PreparedScene
@@ -19,8 +19,12 @@ class ETH3DHighRes:
     calib_dir = "dslr_calibration_jpg"
     image_dir = "images"
     depth_dir = "ground_truth_depth"
+    # New - 2026-11-12
+    raw_is_temporary = True
 
     def fetch(self, scene: str, raw_root: str, cfg: PrepareConfig) -> str:
+        # New - 2026-11-12
+        assert cfg.dataset_params == {}, f"eth3d takes no dataset_params, got {cfg.dataset_params}"
         os.makedirs(raw_root, exist_ok=True)
         for kind, subdir in cfg.archive_subdirs.items():
             if os.path.isdir(os.path.join(raw_root, scene, subdir)):
@@ -33,6 +37,8 @@ class ETH3DHighRes:
         return os.path.join(raw_root, scene)
 
     def prepare(self, raw_scene_dir: str, scene: str, cfg: PrepareConfig) -> PreparedScene:
+        # New - 2026-11-12
+        assert cfg.dataset_params == {}, f"eth3d takes no dataset_params, got {cfg.dataset_params}"
         cal = os.path.join(raw_scene_dir, self.calib_dir)
         cams = read_cameras_txt(os.path.join(cal, "cameras.txt"))
         views = sorted(read_images_txt(os.path.join(cal, "images.txt")), key=lambda im: im.name)
@@ -53,7 +59,8 @@ class ETH3DHighRes:
             K = corner_to_center_K(K_corner).numpy()
             T = np.eye(4)
             T[:3, :3], T[:3, 3] = v.R, v.t
-            sfm_ratio.append(_sfm_depth_ratios(v, points, K, dep))
+            # New - 2026-11-12
+            sfm_ratio.append(sfm_depth_ratios(v, points, K, dep))
             names.append(os.path.splitext(os.path.basename(v.name))[0])
             imgs.append(img), deps.append(dep), Ks.append(K), Ts.append(T)
             print(f"  {scene}/{names[-1]}: depth valid {np.mean(dep > 0):.2f}, "
@@ -64,19 +71,3 @@ class ETH3DHighRes:
                 "sfm_depth_ratio_median": float(np.median(r)) if r.size else None,
                 "sfm_depth_abs_rel_median": float(np.median(np.abs(r - 1))) if r.size else None}
         return PreparedScene("eth3d", scene, names, np.stack(imgs), np.stack(Ks), np.stack(deps), np.stack(Ts), meta)
-
-
-def _sfm_depth_ratios(view, points: dict, K: np.ndarray, depth: np.ndarray) -> np.ndarray:
-    ids = view.points2d[:, 2].astype(np.int64)
-    ids = ids[ids >= 0]
-    if ids.size == 0:
-        return np.zeros(0)
-    X = np.stack([points[i] for i in ids if i in points]) @ view.R.T + view.t
-    X = X[X[:, 2] > 0]
-    uv = (X @ K.T)[:, :2] / X[:, 2:3]
-    u, v = np.round(uv[:, 0]).astype(int), np.round(uv[:, 1]).astype(int)
-    h, w = depth.shape
-    inb = (u >= 0) & (u < w) & (v >= 0) & (v < h)
-    d = depth[v[inb], u[inb]]
-    z = X[inb, 2]
-    return d[d > 0] / z[d > 0]

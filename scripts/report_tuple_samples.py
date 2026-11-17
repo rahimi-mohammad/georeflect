@@ -127,8 +127,9 @@ def main() -> None:
     cfg = TuplesConfig.from_json(a.config)
     name = os.path.splitext(os.path.basename(a.config))[0]
     prep = os.path.join(a.data_root, cfg.prepared)
-    manifest = pd.read_csv(os.path.join(prep, "tuples", f"{name}.csv"))
-    summary = pd.read_csv(os.path.join(prep, "scenes_summary.csv"))
+    # New - 2026-11-12: scene ids such as 3864514494 must stay text
+    manifest = pd.read_csv(os.path.join(prep, "tuples", f"{name}.csv"), dtype={"scene": str, "tuple_name": str})
+    summary = pd.read_csv(os.path.join(prep, "scenes_summary.csv"), dtype={"scene": str})
     meta = json.load(open(os.path.join(prep, "tuples", f"{name}_meta.json")))
     out = os.path.join(a.out_root, name)
     os.makedirs(os.path.join(out, "figures"), exist_ok=True)

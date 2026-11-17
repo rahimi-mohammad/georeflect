@@ -71,9 +71,13 @@ class VGGTBackbone:
         with torch.autocast(**amp):
             tokens, ps_idx = self.model.aggregator(x)
         with torch.autocast(device_type=amp["device_type"], enabled=False):
-            pose_enc = self.model.camera_head(tokens)[-1]
+            # New - 2026-11-10: the fp32 heads read only these token layers; cast them, leave the rest in fp16
+            used = set(self.model.depth_head.intermediate_layer_idx) | {len(tokens) - 1}
+            tokens32 = [t.float() if k in used else t for k, t in enumerate(tokens)]
+            pose_enc = self.model.camera_head(tokens32)[-1]
             extri, intri = pose_encoding_to_extri_intri(pose_enc, (H, W))
-            depth, depth_conf = self.model.depth_head(tokens, images=x, patch_start_idx=ps_idx)
+            depth, depth_conf = self.model.depth_head(tokens32, images=x, patch_start_idx=ps_idx)
+            del tokens32
         with torch.autocast(**amp):
             fmaps = self.model.track_head.feature_extractor(tokens, x, ps_idx)
             q = [torch.from_numpy(np.ascontiguousarray(qk, dtype=np.float32)).to(self.device) for qk in queries]

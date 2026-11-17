@@ -1,0 +1,26 @@
+{
+ "prepared": "scannetpp_nvs_sem_val_width_518__frames_60",
+ "overlap": {
+  "pixel_stride": 2,
+  "depth_rel_tol": 0.05
+ },
+ "sampler": "covisible_growth",
+ "sampler_config": {
+  "min_overlap": 0.2,
+  "overlap_bins": [
+   0.2,
+   0.35,
+   0.5,
+   0.7,
+   1.0
+  ],
+  "attempts_per_tuple": 50
+ },
+ "n_views": [
+  2,
+  4,
+  8
+ ],
+ "tuples_per_scene": 200,
+ "seed": 0
+}

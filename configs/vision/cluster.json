@@ -1,0 +1,13 @@
+{
+ "ssh_host": "vision",
+ "control_path": "~/.ssh/cm-vision",
+ "root": "/scratch/user/mohammadrahimi_tamu.edu/georeflect",
+ "image": "nvcr.io/nvidia/pytorch:26.06-py3",
+ "image_file": "containers/nvidia_pytorch_26_06_py3.sqfs",
+ "env_dir": "env/nvidia_pytorch_26_06_py3",
+ "hf_home": "hf_cache",
+ "pip_cache": "pip_cache",
+ "raw_dir": "raw",
+ "runs_dir": "runs",
+ "qos": "standard"
+}

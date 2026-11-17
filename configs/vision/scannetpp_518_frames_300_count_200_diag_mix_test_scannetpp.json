@@ -1,0 +1,260 @@
+{
+ "resources": {
+  "gpus": 1,
+  "cpus_per_gpu": 14,
+  "time": "24:00:00"
+ },
+ "setup_env": false,
+ "inputs": [
+  "eth3d_518_eval_tables",
+  "scannetpp_518_frames_300_count_200_eval"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 0 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 1 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 2 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 3 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 4 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 5 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 6 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 7 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 8 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 9 --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 0 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 1 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 2 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 3 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 4 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 5 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 6 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 7 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 8 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 9 --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 0 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 1 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 2 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 3 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 4 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 5 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 6 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 7 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 8 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_runs --fold 9 --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tree_diagnoser.py --config configs/diagnoser_trees/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__hgb_200_lr_0.1_leaves_15_balanced__test_scannetpp_10_groups__train_scannetpp_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots {IN} --evidence-roots {IN} --out-root {OUT}/diagnoser_trees --split test"
+   }
+  ]
+ ]
+}

@@ -1,0 +1,278 @@
+% Revised from the user's five-page PDF, retaining its research direction.
+% Exactly ten bibliography entries; G2VLM has been removed.
+% Compile twice with pdfLaTeX in the official NeurIPS 2026 template project.
+% References are embedded, so no separate .bib file is required.
+% No font, margin, line-spacing, or section-spacing overrides are used.
+\documentclass{article}
+\PassOptionsToPackage{authoryear,round}{natbib}
+\usepackage[preprint]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\vlmthree}{VLM\textsuperscript{3}}
+\newcommand{\dejaview}{D\'ej\`a View}
+\newcommand{\GeoReflect}{GeoReflect}
+\definecolor{cInput}{HTML}{EEEEEE}
+\definecolor{cFrozen}{HTML}{DCE9F5}\definecolor{cFrozenLine}{HTML}{2F6690}
+\definecolor{cEvid}{HTML}{FFF1CC}\definecolor{cEvidLine}{HTML}{A87900}
+\definecolor{cDiag}{HTML}{DFF2E3}\definecolor{cDiagLine}{HTML}{2E7D4F}
+\definecolor{cRep}{HTML}{FBE1E1}\definecolor{cRepLine}{HTML}{B03A3A}
+\definecolor{cGate}{HTML}{EADFF5}\definecolor{cGateLine}{HTML}{6A3FA0}
+\definecolor{cKeep}{HTML}{707070}
+\newcommand{\grnohyph}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\tikzset{
+  grbox/.style 2 args={draw=#2, fill=#1, line width=0.8pt, rounded corners=3pt, align=center,
+    font=\fontfamily{lmss}\selectfont\footnotesize\grnohyph, inner sep=3.5pt,
+    text width=2.5cm, minimum height=2.8cm},
+  grflow/.style={->, >={Stealth[length=2.2mm,width=1.8mm]}, line width=0.8pt, draw=black!75},
+  grthin/.style={->, >={Stealth[length=2mm,width=1.6mm]}, line width=0.6pt, draw=black!50},
+  grkeep/.style={->, >={Stealth[length=2.2mm,width=1.8mm]}, line width=0.8pt, draw=cKeep, dashed},
+  grlab/.style={font=\fontfamily{lmss}\selectfont\scriptsize\grnohyph, align=center, fill=white, inner sep=1.2pt},
+  grgroup/.style={draw=#1, dashed, rounded corners=5pt, line width=0.7pt, inner sep=0.2cm},
+  grgrouplab/.style={font=\fontfamily{lmss}\selectfont\footnotesize\bfseries, text=#1, anchor=south west, inner sep=2pt},
+}
+
+\title{Reliable Geometry-Grounded Spatial Reasoning\\
+Through Selective 3D Repair}
+\author{%
+Cansu Ecemis\\
+Department of Electrical and Computer Engineering\\
+Texas A\&M University, College Station, TX, USA\\
+UIN: 737001995\\
+\texttt{cansuecemis@tamu.edu}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Vision--language models increasingly use three-dimensional geometry for spatial reasoning, but a wrong intermediate prediction can undermine otherwise sound computation. This survey examines ten methods covering multi-view reconstruction, geometry-aware VLM training, explicit reasoning, and reliability-guided correction. Their differences raise a specific question: can a system identify which geometric variable is unreliable before changing it? We propose \GeoReflect{}, a lightweight, diagnosis-conditioned adapter for frozen geometric predictors. It would attribute cross-view contradictions to depth, pose, correspondence, or scale, apply a bounded repair to the suspected variable, and abstain when the evidence is ambiguous. Controlled perturbations, diagnosis-swap interventions, independent reconstruction measurements, and audits of damage to initially correct predictions would test whether diagnosis helps beyond generic refinement. The aim is to establish when selective repair is useful, not to assume that every error has an identifiable source. This report presents a research proposal, not completed experiments.
+\end{abstract}
+
+\section{Introduction and Motivation}
+\label{sec:introduction}
+Image-based spatial reasoning involves two tasks: recovering a three-dimensional scene and using it to answer viewpoint-dependent questions. Feed-forward models estimate geometry from one or more RGB views \citep{lin2026da3,keetha2026mapanything,burzio2026dejaview}, while VLM methods incorporate geometric information into language-based predictions \citep{cai2026vlm3,yeh2026gasp,chen2026think}. Yet a geometrically structured answer need not be correct. \citet{ma2025spatialreasoner} identify errors in extracting object position and orientation as a major bottleneck even when the subsequent computation is relatively reliable. Constraining that computation, as GCA does, does not by itself make the perceptual inputs trustworthy \citep{chen2026gca}.
+
+The focus here is therefore \textbf{the reliability of intermediate 3D variables used for multi-view spatial reasoning}, rather than reconstruction or question-answering accuracy alone. When depth, camera pose, and pixel correspondences disagree, can their error source be identified and selectively repaired without damaging geometry that was already accurate? We examine ten closely related papers from 2025--2026 and use their limitations to develop a testable proposal. The taxonomy includes both geometric reasoning and the closest reliability-guided correction methods.
+
+\newpage
+\section{Categorization and Taxonomy}
+\label{sec:taxonomy}
+Table~\ref{tab:taxonomy} groups the ten papers by where reliability is sought: geometric prediction, geometry-aware VLM training, explicit reasoning, or reliability-guided correction. We compare their assumptions, representations, and failure modes. Numerical comparisons are restricted to compatible tasks and evaluation protocols.
+
+\begin{table}[htbp]
+\caption{Taxonomy of the ten surveyed papers. The final column gives this survey's synthesis, not necessarily a limitation stated by the original authors.}
+\label{tab:taxonomy}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}YY@{}}
+\toprule
+\textbf{Family / papers} & \textbf{Mechanism and supervision} & \textbf{Remaining reliability question}\\
+\midrule
+\textbf{Geometric prediction}\newline DA3; MapAnything; \dejaview
+& Depth--ray or factored metric geometry; multi-view attention; recurrent latent refinement; geometric supervision.
+& Which predicted factor caused a cross-view failure?\\
+\addlinespace
+\textbf{Geometry inside VLMs}\newline \vlmthree{}; GASP; 3DThinker
+& Text-supervised 3D outputs; correspondence and depth priors; distilled 3D reasoning latents.
+& Does learned 3D knowledge support fault attribution at inference?\\
+\addlinespace
+\textbf{Explicit reasoning}\newline SpatialReasoner; GCA
+& Intermediate 3D coordinates and structured computation; reference-frame constraints and geometric tools.
+& Can unreliable inputs be identified before computing an answer?\\
+\addlinespace
+\textbf{Reliability and correction}\newline GeoCond; SURE-Map
+& Reliability-gated refinement; cross-view uncertainty and multi-timescale streaming self-correction.
+& Does explicit error-type attribution improve the choice of variable to repair?\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Deep Dive and Methodological Comparison}
+\label{sec:comparison}
+\paragraph{Geometry: factorization versus recurrent refinement.}
+Depth Anything 3 (DA3) predicts pixel-aligned depth $D_i$ and camera rays $(o_i,d_i)$, recovering a world point as $X_i=o_i+D_i(u,v)d_i$ \citep{lin2026da3}. This factorization makes rays and depth separately inspectable, unlike a point map that combines them. MapAnything accepts optional camera/depth inputs and a metric scale $m$, giving a factored reconstruction of the form $X_i^{\mathrm{metric}}=m(R_iX_i^{\mathrm{local}}+t_i)$ \citep{keetha2026mapanything}. It can use heterogeneous inputs, but must still contend with uncertainty about whether supplied or predicted geometry is trustworthy.
+
+\dejaview{} instead applies a shared transformer block repeatedly, $z_{k+1}=f_\theta(z_k,t_k,t_{k+1})$, refining latent geometry over a controllable number of inference steps \citep{burzio2026dejaview}. Reusing parameters trades model size for repeated computation. However, a latent update does not explicitly identify whether depth, pose, or matching was repaired. On the evaluation defined in the DA3 paper, its authors report average relative improvements of 35.7\% for camera pose and 23.6\% for geometry over VGGT \citep{lin2026da3}. These numbers are not a head-to-head comparison with MapAnything or \dejaview{} under identical protocols. None of these three methods is, by itself, a question-answering system.
+
+\paragraph{Where geometric knowledge enters a VLM.}
+\vlmthree{} studies whether a conventional language-decoding VLM can perform fine-grained depth, correspondence, and pose tasks without specialized regression heads. It uses focal-length unification, normalized text-based pixel references, and multi-task supervised fine-tuning \citep{cai2026vlm3}. GASP instead applies correspondence and depth-consistency supervision at intermediate layers, then discards the correspondence head at inference \citep{yeh2026gasp}. It teaches geometric invariance rather than producing a test-time diagnosis. 3DThinker distills 3D foundation-model features into reasoning-time latent tokens, followed by outcome-driven reinforcement learning \citep{chen2026think}. Geometry therefore resides in different places: textual outputs, supervised internal features, or generated reasoning latents. Better spatial QA performance alone does not show that a representation can identify an incorrect depth or pose estimate.
+
+\paragraph{Explicit computation exposes a perceptual bottleneck.}
+SpatialReasoner represents object locations and orientations in 3D before computing angles, distances, and answers. Supervised and reinforcement-learning stages encourage structured reasoning \citep{ma2025spatialreasoner}. In its 300-question failure analysis, 3D computation is more accurate than extracting position and orientation from images (Section 4.4 and Table 7). Table 7 reports 35.5\% orientation accuracy and 55.0\% angle accuracy for the SFT model. These are different tasks and metrics, not interchangeable measures or a demonstrated pixel-depth-error-to-distance-error causal chain.
+
+GCA fixes the reference frame and geometric objective before executing deterministic tools \citep{chen2026gca}. This can prevent some semantic-to-geometric mistakes, but the output may still depend on faulty depth, pose, or correspondences. The comparison explains why explicit computation can help without solving perceptual reliability. It does not support ranking geometry and QA scores from different datasets as though they measured the same capability.
+
+\paragraph{Reliability-guided correction is the closest precedent.}
+GeoCond predicts geometric reliability and gates refinement \citep{ahmedt2026geocond}. SURE-Map models cross-view uncertainty and performs streaming self-correction at multiple timescales \citep{liu2026suremap}. Both address whether and how predictions should be revised, making them closer to the proposed method than a geometry predictor alone. They also narrow the novelty claim: neither geometric self-correction nor uncertainty-based gating is new. The remaining question is whether explicitly attributing a disagreement to a particular variable improves repair selection beyond residual magnitude or general uncertainty.
+
+\section{Limitations and Open Challenges}
+\label{sec:limitations}
+\paragraph{Reported limitations and gaps in scope.}
+SpatialReasoner's analysis identifies imperfect visual 3D parsing as an important source of failure \citep{ma2025spatialreasoner}. GCA addresses task formalization and unconstrained planning rather than learning which geometric estimate should be recomputed \citep{chen2026gca}. DA3, MapAnything, and \dejaview{} improve scene prediction, but do not report a diagnosis-conditioned, variable-specific repair policy \citep{lin2026da3,keetha2026mapanything,burzio2026dejaview}. GASP promotes internal consistency, while 3DThinker strengthens latent geometric reasoning; neither directly establishes selective external repair of already predicted geometry \citep{yeh2026gasp,chen2026think}. These are limits of the selected studies' scope, not evidence that no related approach exists.
+
+\paragraph{Why a smaller residual is not enough.}
+The central technical concern is \emph{identifiability}. A high reprojection residual can result from incorrect depth, camera rotation or translation, or matching. Lowering it does not reveal which estimate was wrong. Small baselines and low parallax weakly constrain depth and translation; repeated texture and occlusion create false matches. Monocular geometry also has scale/gauge ambiguities: jointly rescaling a scene and its camera translations can preserve internal consistency while changing metric scale. A low residual is therefore not proof of physical accuracy.
+
+Refinement may also change accurate variables to compensate for an error elsewhere. This collateral damage can disappear inside an aggregate reconstruction score. These are geometric deductions motivating the proposal, rather than experimental findings demonstrated by every surveyed paper. They explain why diagnosis should be conditional: some scenes support a useful distinction between error sources, while others do not.
+
+\paragraph{The specific research gap.}
+GeoCond and SURE-Map already address reliability and correction \citep{ahmedt2026geocond,liu2026suremap}. The narrower question is whether \textbf{explicit failure-type attribution---depth, pose, matching, or scale---improves which variable is repaired, while protecting correct predictions and abstaining when evidence is ambiguous}. The ten selected papers do not directly settle this question. Diagnosis-swapping interventions and matched-refinement controls are needed to test the contribution of diagnosis, rather than credit an extra correction stage for any improvement.
+
+\newpage
+\section{Proposed Research Direction}
+\label{sec:proposal}
+\paragraph{Research problem.}
+\GeoReflect{} would be a small adapter for a frozen multi-view geometry predictor. Given $N\geq2$ calibrated, predominantly static RGB views $I_{1:N}$, a backbone $B$---initially VGGT, whose public checkpoint returns all three outputs below from separate heads, with DA3 or MapAnything as a second backbone to test transfer---provides $G^{(0)}=B(I_{1:N})=(D,T,M)$: per-view depth maps $D_i\in\mathbb{R}^{H\times W}$, per-view camera poses $T_i=(R_i,t_i)\in\mathrm{SE}(3)$ in a common frame, from which relative poses $T_{ij}=(R_{ij},t_{ij})=T_jT_i^{-1}$ follow, and pixel correspondences $M$, i.e.\ pairs of pixels $(p_i,p_j)$ in two views that see the same point, each with a confidence. An auxiliary frozen matcher can supply correspondences where necessary; in either case $M$ must not be obtained by reprojecting $D$ through $T$, since such correspondences make $r_{\mathrm{reproj}}$ vanish by construction. The backbone is used unchanged: \GeoReflect{} does not estimate geometry itself but decides whether, and in which variable, the backbone's estimate should be changed. A \vlmthree{} variant remains a later possibility, subject to output and checkpoint availability; the proposal does not assume access to its internal geometric latents. Figure~\ref{fig:pipeline} summarizes the pipeline.
+
+\paragraph{Core hypothesis.}
+For identifiable single-source errors, diagnosing the corrupted variable before applying a correction should improve reference-based geometric accuracy and reduce collateral damage relative to equally resourced diagnosis-free refinement. This is not a claim that every scene admits a unique diagnosis. In particular, scale ambiguity should not be mistaken for evidence that the metric reconstruction is correct.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[node distance=1.6cm and 0.8cm]
+  % row 1, left to right
+  \node[grbox={cInput}{black!55}] (input)
+    {\textbf{Input}\\[2pt] $I_{1:N}$, $N\geq2$\\[2pt] calibrated RGB views of a predominantly static scene};
+  \node[grbox={cFrozen}{cFrozenLine}, right=of input] (backbone)
+    {\textbf{Frozen backbone $B$}\\[2pt] VGGT initially; DA3 or MapAnything to test transfer\\[2pt] weights fixed, outputs cached};
+  \node[grbox={cFrozen}{cFrozenLine}, right=of backbone] (G0)
+    {\textbf{Initial estimates}\\[2pt] $G^{(0)}=(D,T,M)$\\[2pt] depth $D_i\in\mathbb{R}^{H\times W}$; poses $T_i=(R_i,t_i)$; matches $M$: pixel pairs $(p_i,p_j)$ with confidence};
+  \node[grbox={cEvid}{cEvidLine}, right=of G0] (evid)
+    {\textbf{Evidence features}\\[2pt] $r=[\,r_{\mathrm{reproj}},r_{\mathrm{epi}},$\\ $r_{\mathrm{cycle}},r_{\mathrm{pose}},$\\ $r_{\mathrm{scale}},r_{\mathrm{vis}}\,]$\\[2pt] six consistency checks + masks};
+  % row 2, right to left
+  \node[grbox={cDiag}{cDiagLine}, below=of evid] (diag)
+    {\textbf{Diagnosis}\\[2pt] $p_\psi(c\mid I,G,r)$\\[2pt] $c\in\{$depth, rotation, translation, match, scale$^{*}$, clean, ambiguous$\}$};
+  \node[grbox={cRep}{cRepLine}, left=of diag] (rep)
+    {\textbf{Bounded repair}\\[2pt] $C_\phi(G,r,\hat c,I)$\\[2pt] edits only the diagnosed variable:\\ $\hat D=D\exp(\Delta D)$ $\cdot$ $\exp(\xi)$ on $\mathrm{SE}(3)$ $\cdot$ match weights $\cdot$ scale};
+  \node[grbox={cGate}{cGateLine}, left=of rep] (gate)
+    {\textbf{Abstention gate}\\[2pt] $f_\omega$ scores the edit; accept if above a calibrated threshold};
+  \node[grbox={cInput}{black!55}, left=of gate] (out)
+    {\textbf{Output}\\[2pt] $\hat G$ (repaired) or $G^{(0)}$ (unchanged)\\[2pt] $\rightarrow$ geometry metrics; optional spatial VQA};
+  % data flow
+  \draw[grflow] (input) -- (backbone);
+  \draw[grflow] (backbone) -- node[grlab, above] {$B(I_{1:N})$} (G0);
+  \draw[grflow] (G0) -- node[grlab, above] {$G^{(0)}$} (evid);
+  \draw[grflow] (evid) -- node[grlab, right] {$r$} (diag);
+  \draw[grflow] (diag) -- node[grlab, above] {$\hat c$} (rep);
+  \draw[grflow] (rep) -- node[grlab, above] {$\hat G$} (gate);
+  \draw[grflow] (gate) -- node[grlab, above] {accept} (out);
+  % groups: perception frame and L-shaped controller frame
+  \coordinate (Lnw) at ($(evid.north west)+(-0.2,0.2)$);
+  \coordinate (Lne) at ($(evid.north east)+(0.2,0.2)$);
+  \coordinate (Lse) at ($(diag.south east)+(0.2,-0.2)$);
+  \coordinate (Lsw) at ($(gate.south west)+(-0.2,-0.2)$);
+  \coordinate (Lin) at ($(gate.north west)+(-0.2,0.2)$);
+  \begin{scope}[on background layer]
+    \node[grgroup=cFrozenLine, fit=(backbone)(G0)] (gPerc) {};
+    \draw[draw=cRepLine, dashed, line width=0.7pt, rounded corners=5pt]
+      (Lnw) -- (Lne) -- (Lse) -- (Lsw) -- (Lin) -- (Lnw |- Lin) -- cycle;
+  \end{scope}
+  \node[grgrouplab=cFrozenLine] at (gPerc.north west) {Perception: frozen backbone};
+  \node[grgrouplab=cRepLine, anchor=south east] at (Lne) {GeoReflect controller};
+  % images and G0 also feed diagnosis and repair
+  \coordinate (sk) at ($(input.south)+(0,-0.8)$);
+  \draw[grthin] (input.south) -- (sk)
+     -- node[grlab, above, pos=0.5] {images $I$ and $G^{(0)}$ also go to diagnosis and repair}
+     (sk -| rep.north) -- (rep.north);
+  \draw[grthin] (sk -| rep.north) -- ($(sk -| diag.north)+(-0.7,0)$) -- ($(diag.north)+(-0.7,0)$);
+  % no-edit paths
+  \coordinate (byp) at ($(Lsw)+(0,-0.4)$);
+  \draw[grkeep] (diag.south) -- (diag.south |- byp)
+     -- node[grlab, below, pos=0.5] {$\hat c\in\{$clean, ambiguous$\}$: return $G^{(0)}$ (no edit)}
+     (out.south |- byp) -- (out.south);
+  \draw[grkeep] (gate.south) -- node[grlab, right, pos=0.55] {veto: return $G^{(0)}$} (gate.south |- byp);
+\end{tikzpicture}
+\caption{\GeoReflect{} pipeline. Top row, left to right: the frozen backbone produces the initial estimates $G^{(0)}$, from which the evidence features $r$ are computed. Bottom row, right to left: diagnosis, bounded repair of the diagnosed variable, and the abstention gate. Blue: frozen; yellow: parameter-free; green, red, purple: trained. Dashed grey paths return $G^{(0)}$ unchanged. $^{*}$Scale is used only with metric backbones.}
+\label{fig:pipeline}
+\end{figure}
+
+\paragraph{Proposed approach.}
+Masked contradiction features $r=[r_{\mathrm{reproj}},r_{\mathrm{epi}},r_{\mathrm{cycle}},r_{\mathrm{pose}},r_{\mathrm{scale}},r_{\mathrm{vis}}]$ would be combined with images, geometry, and validity/confidence masks. Each group is a robust summary (median, inlier fraction) of one consistency check: $r_{\mathrm{reproj}}$, the reprojection error of $M$ through $D$ and $T$; $r_{\mathrm{epi}}$, the Sampson distance of $M$ to an epipolar geometry estimated from $M$ alone; $r_{\mathrm{cycle}}$, the closure error of matches and of pairwise-estimated poses around view triplets; $r_{\mathrm{pose}}$, the disagreement between $T_{ij}$ and a pose estimated from $M$ alone; $r_{\mathrm{scale}}$, the disagreement between the scale implied by $D$, by $\|t_{ij}\|$, and by a metric anchor when one exists; and $r_{\mathrm{vis}}$, the fraction of matches that $D$ and $T$ predict to be occluded or outside the other view. The masks are of two kinds: the backbone's per-pixel confidence, which weights the evidence and limits where depth may be edited, and a validity bit per evidence group that is zero when the statistic could not be computed (too few inliers, no parallax), so that missing evidence is not read as absence of error. For a matched pixel pair $(p_1,p_2)$ with homogeneous coordinates $\tilde p_1,\tilde p_2$, reprojection compares $\pi\!\left(K_2[R(D_1K_1^{-1}\tilde p_1)+t]\right)$ with $p_2$, where $(R,t)=T_{12}$ is the relative pose from view 1 to view 2, $K_i$ are the intrinsics, and $\pi(x,y,z)=(x/z,y/z)$. Because $\pi$ removes a common factor, $\pi\!\left(K_2[R(aD_1K_1^{-1}\tilde p_1)+at]\right)$ is the same pixel for every $a>0$: jointly rescaling depth and translation is invisible to reprojection, epipolar, and cycle evidence, which is why $r_{\mathrm{scale}}$ needs an anchor independent of $G^{(0)}$. Epipolar evidence must use independently or robustly estimated geometry, rather than validate a pose with evidence derived from that same pose. A compact classifier would predict
+\begin{equation}
+ p_\psi(c\mid I,G,r),\qquad
+ c\in\{\mathrm{depth},\mathrm{rotation},\mathrm{translation},\mathrm{match},\mathrm{scale},\mathrm{clean},\mathrm{ambiguous}\}.
+ \label{eq:diagnosis}
+\end{equation}
+Here \emph{depth} denotes a per-pixel depth error with correct poses; \emph{rotation} and \emph{translation} denote errors in $R_{ij}$ and in the direction of $t_{ij}$, separable because a rotation error displaces every reprojected pixel by the same depth-independent warp whereas a translation error displaces pixels in proportion to inverse depth; \emph{match} denotes wrong correspondences; \emph{scale} denotes an error in the common metric factor shared by $D$ and $\|t_{ij}\|$; \emph{clean} denotes no detectable error; and \emph{ambiguous} denotes evidence that does not separate the sources, as under low parallax. For an up-to-scale backbone such as VGGT the scale class is undefined and is dropped, leaving six classes; it is retained only for metric backbones evaluated with metric error. A small corrector $C_\phi(G,r,\hat c,I)$ would propose a bounded update only to the diagnosed variable: a multiplicative depth residual $\hat D=D\exp(\Delta D)$ with $|\Delta D|\le b$, a pose update $\exp(\xi)$ with a bounded twist $\xi$ composed on $\mathrm{SE}(3)$, reweighting or pruning of matches, or a single global multiplier for scale. The controller returns $G^{(0)}$ unchanged when $\hat c\in\{\mathrm{clean},\mathrm{ambiguous}\}$, or when a small gate $f_\omega$, given the diagnosis confidence, the evidence before and after the proposed edit, and the edit magnitude, scores the edit below a threshold chosen on a held-out risk--coverage curve; the gate is calibrated, meaning that its score matches the empirical frequency with which accepted edits reduce error. Ground-truth fault labels would never be supplied at inference.
+
+Training would combine supervised fault classification, a task-specific geometric correction loss, and an edit penalty on initially correct variables. Training would be staged: the correctors are trained first on labeled perturbations and then frozen; the classifier is trained next through the frozen correctors; the gate is fit last on held-out repair outcomes; the backbone stays frozen throughout and its outputs are cached once. All trainable parts are small (classifier and each corrector about $0.1$--$5$M parameters, gate below $10^{4}$, under $10$M in total against a backbone of $0.3$--$1.4$B), so with cached backbone outputs a first end-to-end result should need on the order of one to two GPU-days. Calibration and no-edit behavior would be tested separately. The minimal implementation would learn from controlled perturbations of reference geometry, then test transfer to natural errors from the frozen backbone. Synthetic single-factor edits have labels by construction, but natural errors may be correlated. Their injected labels would therefore not be treated as ground truth for unmanipulated real-world failures.
+
+\paragraph{Evaluation plan.}
+Experiments would use scene-disjoint subsets of DTU, ETH3D, and ScanNet++ with valid depth and pose references, alongside small synthetic rigid scenes with exact geometry. Controlled perturbations would include depth bias, camera rotation/translation errors, match swaps, and global scale changes. Clean, mixed-error, low-parallax, low-overlap, and occluded scenes would provide stress tests. Corruption severity, scene identity, and camera baseline would be split and stratified so that the classifier cannot succeed simply by recognizing one synthetic noise level. Axial versus ray depth, similarity gauge, and pose coordinate conventions would be fixed before metric comparisons.
+
+Evaluation would report diagnosis macro-F1, correct-variable selection, depth AbsRel/RMSE, pose angular and translation error, correspondence EPE/PCK, intervention success against independent ground truth, collateral damage, clean-scene harm, risk--coverage, and added latency. Aggregate inconsistency alone would not count as success. Spatial VQA on questions supported by the same scenes (for example relative-distance and direction questions answered by a fixed VLM from $G^{(0)}$ versus the repaired geometry) would be an optional downstream test, not a substitute for geometric accuracy.
+
+Comparisons would include unedited predictions, iterative refinement or re-prompting without diagnosis (re-running the backbone on its own outputs where it accepts them, as MapAnything does, or \dejaview{}-style looping), a parameter- and compute-matched residual-only corrector (the same correctors driven by $r$ alone and passed through the same gate), geometric optimization/bundle adjustment where applicable (initialized from $T$ and $M$), uncertainty-gated refinement (a GeoCond-style reliability gate), and an oracle-label reference. For the diagnosis-swap test, images, residuals, and initial predictions would be held fixed while the corrector receives correct, deliberately wrong, or shuffled labels. If the diagnosis does not affect repair selection or outcomes, or a matched diagnosis-free corrector performs equally well, the diagnosis-specific claim would not be supported.
+
+\paragraph{Expected contribution.}
+A successful study would show when explicit error attribution improves selective repair and when insufficient evidence makes abstention preferable. The contribution would be this tested relationship between diagnosis, intervention, and preservation of reliable geometry, not simply another refinement block. The method and experiments described here remain proposals; no completed results are claimed.
+
+% References and AI-use disclosure are outside the main-content page limit.
+\clearpage
+\begin{thebibliography}{10}
+
+\bibitem[Ahmedt-Aristizabal et~al.(2026)]{ahmedt2026geocond}
+D. Ahmedt-Aristizabal, M. A. Armin, R. Tsuchida, and L. Petersson.
+GeoCond: A conditioning-aware reliability adapter for feed-forward 3D reconstruction.
+\emph{arXiv preprint arXiv:2609.18465}, 2026.
+
+\bibitem[Burzio et~al.(2026)]{burzio2026dejaview}
+A. Burzio, T. Fischer, S. Elflein, et~al.
+D\'ej\`a View: Looping transformers for multi-view 3D reconstruction.
+In \emph{NeurIPS}, 2026. \url{https://arxiv.org/abs/2605.30215}.
+
+\bibitem[Cai et~al.(2026)]{cai2026vlm3}
+Z. Cai, Z. Liu, Y. Xiong, Z. Liu, V. Chandra, and Y. Shi.
+VLM\textsuperscript{3}: Vision language models are native 3D learners.
+In \emph{NeurIPS}, 2026. \url{https://arxiv.org/abs/2605.30561}.
+
+\bibitem[Chen et~al.(2026a)]{chen2026think}
+Z. Chen, M. Zhang, X. Yu, et~al.
+Think with 3D: Geometric imagination grounded spatial reasoning from limited views.
+In \emph{CVPR}, 2026.
+
+\bibitem[Chen et~al.(2026b)]{chen2026gca}
+Z. Chen, X. Lu, Z. Zheng, et~al.
+Geometrically-constrained agent for spatial reasoning.
+In \emph{CVPR}, 2026.
+
+\bibitem[Keetha et~al.(2026)]{keetha2026mapanything}
+N. Keetha, N. M\"uller, J. Sch\"onberger, et~al.
+MapAnything: Universal feed-forward metric 3D reconstruction.
+In \emph{3DV}, 2026. \url{https://arxiv.org/abs/2509.13414}.
+
+\bibitem[Lin et~al.(2026)]{lin2026da3}
+H. Lin, S. Chen, J. H. Liew, D. Y. Chen, Z. Li, Y. Zhao, S. Peng,
+H. Guo, X. Zhou, G. Shi, J. Feng, and B. Kang.
+Depth Anything 3: Recovering the visual space from any views.
+In \emph{ICLR}, 2026.
+
+\bibitem[Liu et~al.(2026)]{liu2026suremap}
+M. Liu, H. Zhao, and X. Zuo.
+SURE-Map: Self-correcting streaming geometric foundation model.
+\emph{arXiv preprint arXiv:2609.15795}, 2026.
+
+\bibitem[Ma et~al.(2025)]{ma2025spatialreasoner}
+W. Ma, Y.-C. Chou, Q. Liu, X. Wang, C. M. de Melo, J. Xie, and A. Yuille.
+SpatialReasoner: Towards explicit and generalizable 3D spatial reasoning.
+In \emph{NeurIPS}, 2025.
+
+\bibitem[Yeh et~al.(2026)]{yeh2026gasp}
+C.-H. Yeh, S. Qian, M. Wang, Y. Ma, J. Tighe, and F. Xiao.
+Beyond 3D VQAs: Injecting 3D spatial priors into vision-language models for enhanced geometric reasoning.
+In \emph{CVPR}, 2026.
+
+\end{thebibliography}
+
+\section*{AI-Use Disclosure}
+Generative AI assistance was used to organize the literature, help draft and revise the prose, and prepare LaTeX. The author is responsible for independently checking the methodological descriptions, quantitative claims, citations, and the originality and feasibility of the proposed research direction before submission.
+
+\end{document}

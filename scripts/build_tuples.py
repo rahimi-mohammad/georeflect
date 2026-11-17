@@ -9,6 +9,7 @@ import zlib
 import numpy as np
 import pandas as pd
 
+from georeflect.data.locate import config_name, find_files, scene_paths
 from georeflect.data.overlap import pair_table
 from georeflect.data.scene import PreparedScene
 from georeflect.data.tuples import TUPLE_SAMPLERS, TuplesConfig, overlap_matrix, tuple_rows
@@ -19,28 +20,27 @@ from georeflect.runmeta import run_metadata
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--config", required=True)
-    p.add_argument("--data-root", required=True)
+    p.add_argument("--data-roots", nargs="+", required=True, help="searched recursively for <prepared>/scenes")
+    p.add_argument("--out-root", required=True, help="manifest and new pair tables go to <out-root>/<prepared>")
     a = p.parse_args()
     cfg = TuplesConfig.from_json(a.config)
-    name = os.path.splitext(os.path.basename(a.config))[0]
-    prep_dir = os.path.join(a.data_root, cfg.prepared)
-    scene_files = sorted(f for f in os.listdir(os.path.join(prep_dir, "scenes")) if f.endswith(".npz"))
-    assert scene_files, f"no prepared scenes in {prep_dir}/scenes"
+    name = config_name(a.config)
+    scenes = scene_paths(a.data_roots, cfg.prepared)
     sampler = TUPLE_SAMPLERS[cfg.sampler]
-    print(json.dumps({"tuples": name, "scenes": len(scene_files), **dataclasses.asdict(cfg)}, indent=1), flush=True)
+    print(json.dumps({"tuples": name, "scenes": len(scenes), **dataclasses.asdict(cfg)}, indent=1), flush=True)
 
-    pair_dir = os.path.join(prep_dir, cfg.overlap.dirname())
-    os.makedirs(pair_dir, exist_ok=True)
+    prep_dir = os.path.join(a.out_root, cfg.prepared)
     rows = []
-    for fname in scene_files:
-        scene = PreparedScene.load(os.path.join(prep_dir, "scenes", fname))
-        # 1. pairwise overlap from reference depth and poses, cached per overlap config
-        pair_path = os.path.join(pair_dir, f"{scene.scene}.csv")
-        if os.path.exists(pair_path):
-            pairs = pd.read_csv(pair_path)
+    for scene_name in sorted(scenes):
+        scene = PreparedScene.load(scenes[scene_name])
+        # 1. pairwise overlap from reference depth and poses, reused if any root already has it
+        cached = find_files(a.data_roots + [a.out_root], cfg.prepared, cfg.overlap.dirname(), f"{scene_name}.csv")
+        if cached:
+            pairs = pd.read_csv(cached[0])
         else:
             pairs = pair_table(scene, cfg.overlap)
-            pairs.to_csv(pair_path, index=False)
+            os.makedirs(os.path.join(prep_dir, cfg.overlap.dirname()), exist_ok=True)
+            pairs.to_csv(os.path.join(prep_dir, cfg.overlap.dirname(), f"{scene_name}.csv"), index=False)
         O = overlap_matrix(pairs, scene.n_frames)
         # 2. sample tuples for each N with a seed fixed by (seed, scene, N)
         for n in cfg.n_views:

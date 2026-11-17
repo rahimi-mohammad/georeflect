@@ -18,3 +18,8 @@ __pycache__/
 .idea/
 # Kaggle kernels built locally
 tools/kaggle/build/
+tools/vision/build/
+# dataset download configs hold personal tokens
+/configs/download/
+# raw downloaded datasets
+/datasets/

@@ -21,8 +21,6 @@ class BackboneConfig:
     query_sampler: str
     queries_per_view: int
     track_iters: int
-    prepared: str
-    tuples: str
     seed: int
 
     @classmethod

@@ -1,0 +1,42 @@
+{
+  "errors": "vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4",
+  "evidence": "vggt_1b__fp16__grid_256__track_iters_4__predicted_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg",
+  "thresholds": [
+    {
+      "kind": "quantile",
+      "q": 0.8
+    },
+    {
+      "kind": "quantile",
+      "q": 0.9
+    },
+    {
+      "kind": "absolute",
+      "depth_abs_rel": 0.05,
+      "rotation_deg": 2.0,
+      "translation_direction_deg": 5.0,
+      "match_outlier_frac": 0.2
+    }
+  ],
+  "classifier": "hist_gradient_boosting",
+  "classifier_params": {
+    "max_iter": 200,
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 15
+  },
+  "feature_sets": [
+    "evidence",
+    "confidence",
+    "evidence_and_confidence"
+  ],
+  "targets": [
+    "pose_vs_depth",
+    "depth_wrong",
+    "rotation_wrong",
+    "translation_wrong",
+    "match_wrong",
+    "any_wrong"
+  ],
+  "min_class_count": 30,
+  "seed": 0
+}

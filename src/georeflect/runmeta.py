@@ -26,6 +26,6 @@ def run_metadata(config_path: str, config: dict, seed: Optional[int]) -> dict:
     return {
         "config_path": config_path, "config": config, "seed": seed,
         "date": datetime.datetime.now().isoformat(timespec="seconds"), "code_revision": code_revision(),
-        "python": platform.python_version(), "numpy": np.__version__, "torch": torch.__version__,
+        "python": platform.python_version(), "numpy": f"{np.__version__}", "torch": f"{torch.__version__}",
         "host": platform.node(),
     }

@@ -36,6 +36,8 @@ def main(code_dir: str, out_dir: str, job: dict, code_rev: str) -> None:
             env = dict(env0)
             if run["gpu"] is not None:
                 env["CUDA_VISIBLE_DEVICES"] = str(run["gpu"])
+            # New - 2026-11-15: optional per-run variables, e.g. thread counts when runs share the cores
+            env.update(run.get("env", {}))
             args = shlex.split(run["cmd"].replace("{OUT}", out_dir))
             cmd = [sys.executable, os.path.join(code_dir, args[0]), *args[1:]]
             log = open(os.path.join(logs, f"step_{si}_run_{ri}.log"), "w")

@@ -1,0 +1,121 @@
+{
+ "resources": {
+  "gpus": 1,
+  "cpus_per_gpu": 14,
+  "time": "12:00:00"
+ },
+ "setup_env": false,
+ "inputs": [
+  "setup_nvidia_pytorch_26_06_py3__vggt_1b"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/scannetpp_nvs_sem_val_width_518__frames_300.json --data-root {OUT}/part_0/data --raw-root {RAW}/scannetpp --scenes 09c1414f1b 286b55a2bf 40aec5fffa 5f99900f09 99fa5c25e1 bcd2436daf d755b3d9d8 fb5a96b1a2"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/scannetpp_nvs_sem_val_width_518__frames_300.json --data-root {OUT}/part_1/data --raw-root {RAW}/scannetpp --scenes 0d2ee665be 31a2c91c43 45b0dac5e3 6115eddb86 a24f64f7fb bde1e479ad e398684d27"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/scannetpp_nvs_sem_val_width_518__frames_300.json --data-root {OUT}/part_2/data --raw-root {RAW}/scannetpp --scenes 13c3e046d7 3864514494 5748ce6f01 7831862f02 a8bf42d646 c49a8c6cff e7af285f7d"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/scannetpp_nvs_sem_val_width_518__frames_300.json --data-root {OUT}/part_3/data --raw-root {RAW}/scannetpp --scenes 1ada7a0617 38d58a7a31 578511c8a9 7b6477cb95 a980334473 c4c04e6d6c f2dc06b1d2"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/scannetpp_nvs_sem_val_width_518__frames_300.json --data-root {OUT}/part_4/data --raw-root {RAW}/scannetpp --scenes 21d970d8de 3db0a1c8f3 5942004064 7bc286c1b6 ac48a9b736 c50d2d1d42 f3685d06a9"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/scannetpp_nvs_sem_val_width_518__frames_300.json --data-root {OUT}/part_5/data --raw-root {RAW}/scannetpp --scenes 25f3b7a318 3e8bba0176 5eb31827b7 825d228aec acd95847c5 c5439f4607 f3d64c30f8"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/scannetpp_nvs_sem_val_width_518__frames_300.json --data-root {OUT}/part_6/data --raw-root {RAW}/scannetpp --scenes 27dd4da69e 3f15a9266d 5ee7c22ba0 9071e139d9 b0a08200c9 cc5237fd77 f9f95681fd"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/build_tuples.py --config configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {OUT}/part_0/data --out-root {OUT}/part_0/data"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/build_tuples.py --config configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {OUT}/part_1/data --out-root {OUT}/part_1/data"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/build_tuples.py --config configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {OUT}/part_2/data --out-root {OUT}/part_2/data"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/build_tuples.py --config configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {OUT}/part_3/data --out-root {OUT}/part_3/data"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/build_tuples.py --config configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {OUT}/part_4/data --out-root {OUT}/part_4/data"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/build_tuples.py --config configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {OUT}/part_5/data --out-root {OUT}/part_5/data"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/build_tuples.py --config configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {OUT}/part_6/data --out-root {OUT}/part_6/data"
+   }
+  ]
+ ]
+}

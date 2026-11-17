@@ -1,0 +1,16 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": true,
+ "pip": [
+  "open3d==0.20.0"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ]
+ ]
+}

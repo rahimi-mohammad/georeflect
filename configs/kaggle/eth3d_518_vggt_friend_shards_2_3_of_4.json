@@ -1,0 +1,15 @@
+{
+  "account": "friend",
+  "machine": "gpu_t4x2",
+  "internet": true,
+  "pip": ["--no-deps git+https://github.com/facebookresearch/vggt@a288dd0f14786c93483e45524328726ab7b1b4ce", "einops"],
+  "kernel_sources": ["georeflect-eth3d-518-prep-friend-wave1", "georeflect-eth3d-518-prep-friend-wave2"],
+  "steps": [
+    [{"gpu": null, "cmd": "scripts/build_tuples.py --config configs/tuples/eth3d_width_518__n_10__count_5__uniform_random__seed_0.json --data-roots /kaggle/input --out-root {OUT}/data"},
+     {"gpu": null, "cmd": "scripts/fetch_checkpoint.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json"}],
+    [{"gpu": 0, "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/eth3d_width_518__n_10__count_5__uniform_random__seed_0.json --data-roots /kaggle/input {OUT}/data --out-root {OUT}/backbone --shard 2 --num-shards 4"},
+     {"gpu": 1, "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/eth3d_width_518__n_10__count_5__uniform_random__seed_0.json --data-roots /kaggle/input {OUT}/data --out-root {OUT}/backbone --shard 3 --num-shards 4"}],
+    [{"gpu": 0, "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --data-roots /kaggle/input {OUT}/data --out-root {OUT}/backbone --shard 2 --num-shards 4"},
+     {"gpu": 1, "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --data-roots /kaggle/input {OUT}/data --out-root {OUT}/backbone --shard 3 --num-shards 4"}]
+  ]
+}

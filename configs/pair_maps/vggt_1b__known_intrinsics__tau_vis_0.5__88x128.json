@@ -1,0 +1,7 @@
+{
+  "backbone": "vggt_1b__fp16__grid_256__track_iters_4",
+  "intrinsics": "known",
+  "tau_vis": 0.5,
+  "height": 88,
+  "width": 128
+}

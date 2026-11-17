@@ -36,7 +36,8 @@ def main() -> None:
     summary_path = os.path.join(out_dir, "scenes_summary.csv")
     rows = {}
     if os.path.exists(summary_path):
-        rows = {r["scene"]: r for r in pd.read_csv(summary_path).to_dict("records")}
+        # New - 2026-11-12: scene ids such as 3864514494 must stay text
+        rows = {r["scene"]: r for r in pd.read_csv(summary_path, dtype={"scene": str}).to_dict("records")}
     for scene in scenes:
         t0 = time.time()
         # 1. fetch raw data, 2. resample to the backbone resolution, 3. save
@@ -49,7 +50,8 @@ def main() -> None:
                        **{k: v for k, v in ps.meta.items() if not isinstance(v, list)},
                        "seconds": round(time.time() - t0, 1)}
         print(pd.DataFrame([rows[scene]]).to_string(index=False), flush=True)
-        if not a.keep_raw:
+        # New - 2026-11-12
+        if adapter.raw_is_temporary and not a.keep_raw:
             shutil.rmtree(raw)
         pd.DataFrame(sorted(rows.values(), key=lambda r: r["scene"])).to_csv(summary_path, index=False)
     with open(os.path.join(out_dir, "prepare_meta.json"), "w") as f:

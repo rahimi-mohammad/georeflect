@@ -1,0 +1,11 @@
+{
+  "account": "friend",
+  "machine": "cpu",
+  "internet": false,
+  "pip": [],
+  "kernel_sources": ["georeflect-eth3d-518-prep-friend-wave1", "georeflect-eth3d-518-prep-friend-wave2", "georeflect-eth3d-518-vggt-friend-shards-0-1-of-4", "georeflect-eth3d-518-vggt-friend-shards-2-3-of-4"],
+  "steps": [
+    [{"gpu": null, "cmd": "scripts/run_tests.py"}],
+    [{"gpu": null, "cmd": "scripts/build_pair_maps.py --config configs/pair_maps/vggt_1b__known_intrinsics__tau_vis_0.5__88x128.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/pair_maps"}]
+  ]
+}

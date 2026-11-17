@@ -1,0 +1,126 @@
+{
+ "resources": {
+  "gpus": 1,
+  "cpus_per_gpu": 14,
+  "time": "24:00:00"
+ },
+ "setup_env": false,
+ "inputs": [
+  "scannetpp_518_frames_300_count_200_prep",
+  "scannetpp_518_frames_300_count_200_backbone"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/measure_errors.py --config configs/errors/vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/errors"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_0 --shard 0 --num-shards 13"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_1 --shard 1 --num-shards 13"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_2 --shard 2 --num-shards 13"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_3 --shard 3 --num-shards 13"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_4 --shard 4 --num-shards 13"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_5 --shard 5 --num-shards 13"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_6 --shard 6 --num-shards 13"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_7 --shard 7 --num-shards 13"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_8 --shard 8 --num-shards 13"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_9 --shard 9 --num-shards 13"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_10 --shard 10 --num-shards 13"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_11 --shard 11 --num-shards 13"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots {IN} --data-roots {IN} --out-root {OUT}/evidence_shard_12 --shard 12 --num-shards 13"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source reference --data-roots {IN} --out-root {OUT}/evidence_reference --max-tuples-per-group 3"
+   }
+  ]
+ ]
+}

@@ -1,0 +1,9 @@
+{
+  "backbone": "vggt_1b__fp16__grid_256__track_iters_4",
+  "intrinsics": "predicted",
+  "alignment": "umeyama",
+  "prediction_mask": "all",
+  "drop_lowest_confidence_frac": 0.25,
+  "max_points": 0,
+  "seed": 0
+}

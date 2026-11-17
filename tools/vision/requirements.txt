@@ -1,0 +1,11 @@
+pandas
+scipy
+pillow
+opencv-python-headless
+scikit-learn==1.6.1
+joblib
+pytest
+einops
+huggingface_hub
+safetensors
+open3d==0.20.0

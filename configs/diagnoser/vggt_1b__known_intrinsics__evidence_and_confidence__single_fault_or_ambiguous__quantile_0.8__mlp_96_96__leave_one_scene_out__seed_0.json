@@ -1,0 +1,32 @@
+{
+  "errors": "vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4",
+  "evidence": "vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg",
+  "features": "evidence_and_confidence",
+  "feature_transform": "signed_log1p",
+  "labeler": "single_fault_or_ambiguous",
+  "thresholds": {
+    "kind": "quantile",
+    "q": 0.8
+  },
+  "model": "mlp",
+  "model_params": {
+    "hidden": [
+      96,
+      96
+    ],
+    "dropout": 0.1
+  },
+  "splitter": "leave_one_scene_out",
+  "splitter_params": {
+    "n_val_scenes": 2
+  },
+  "class_weighting": "inverse_frequency",
+  "optimizer_params": {
+    "lr": 0.001,
+    "weight_decay": 0.0001
+  },
+  "batch_size": 512,
+  "max_epochs": 100,
+  "patience": 15,
+  "seed": 0
+}

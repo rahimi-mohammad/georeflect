@@ -1,0 +1,31 @@
+{
+ "account": "own",
+ "machine": "gpu_t4x2",
+ "internet": true,
+ "pip": [
+  "--no-deps git+https://github.com/facebookresearch/vggt@a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "einops"
+ ],
+ "kernel_sources": [
+  "georeflect-scannetpp-518-prep-own-wave1",
+  "georeflect-scannetpp-518-prep-own-wave2"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/fetch_checkpoint.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_40__min_overlap_0.2__seed_0.json --data-roots /kaggle/input --out-root {OUT}/backbone --shard 0 --num-shards 4"
+   },
+   {
+    "gpu": 1,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_40__min_overlap_0.2__seed_0.json --data-roots /kaggle/input --out-root {OUT}/backbone --shard 1 --num-shards 4"
+   }
+  ]
+ ]
+}

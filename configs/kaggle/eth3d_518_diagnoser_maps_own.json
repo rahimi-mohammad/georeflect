@@ -1,0 +1,13 @@
+{
+  "account": "own",
+  "machine": "gpu_t4x2",
+  "internet": false,
+  "pip": [],
+  "dataset_sources": ["georeflect-eth3d-518-eval-tables", "georeflect-eth3d-518-pair-maps"],
+  "steps": [
+    [{"gpu": null, "cmd": "scripts/run_tests.py"}],
+    [{"gpu": 0, "cmd": "scripts/train_diagnoser_maps.py --config configs/diagnoser_maps/vggt_1b__known_intrinsics__images_geometry_evidence__pair_cnn_32_64_96__quantile_0.8__leave_one_scene_out__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --maps-roots /kaggle/input --out-root {OUT}/diagnoser_maps_runs --folds 0 1 2 3 4 5 6 --device cuda"},
+     {"gpu": 1, "cmd": "scripts/train_diagnoser_maps.py --config configs/diagnoser_maps/vggt_1b__known_intrinsics__images_geometry_evidence__pair_cnn_32_64_96__quantile_0.8__leave_one_scene_out__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --maps-roots /kaggle/input --out-root {OUT}/diagnoser_maps_runs --folds 7 8 9 10 11 12 --device cuda"}],
+    [{"gpu": 0, "cmd": "scripts/eval_diagnoser_maps.py --config configs/diagnoser_maps/vggt_1b__known_intrinsics__images_geometry_evidence__pair_cnn_32_64_96__quantile_0.8__leave_one_scene_out__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --maps-roots /kaggle/input --run-root {OUT}/diagnoser_maps_runs --out-root {OUT}/diagnoser_maps_eval --split test --device cuda"}]
+  ]
+}

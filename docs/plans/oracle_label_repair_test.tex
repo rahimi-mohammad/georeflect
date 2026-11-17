@@ -1,0 +1,226 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\newcommand{\rf}{^{\mathrm{ref}}}
+\newcommand{\cstar}{c^\star}
+\newcommand{\clip}{\operatorname{clip}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{Oracle-label repair test\\[3pt]\large Can bounded repair correct $D$, $T$ and $M$ when the diagnosis is perfect?}
+\author{GeoReflect, Person 2}
+\date{2026-11-12}
+
+\begin{document}
+\maketitle
+
+\paragraph{Test.} Replace the diagnoser output $\hat c$ with the fault set $\cstar$ computed from the reference geometry. Then ask whether the bounded corrector $C_\phi(G,r,\cstar,I)$ lowers the error of the faulty variables on scenes it never saw. This is the proposal's \emph{oracle-label reference} and steps 2--4 of the Person-2 roadmap. It is an upper bound: with the real diagnoser, GeoReflect cannot do better.
+
+\section*{Read first: deviations and limits}
+\begin{enumerate}
+\item \textbf{The oracle is one bit per variable, not the six-way class.} Under the six-way labels, a pair with two or more faulty variables is \emph{ambiguous} and is never edited. Matches are faulty in 76\% of labeled ETH3D pairs. So a perfect six-way diagnoser would edit only 1,431 of the 12,825 pairs with a depth or pose fault (11\%). This test therefore uses the multi-hot set $\cstar$ (Section~\ref{sec:labels}).
+\item \textbf{Training uses natural VGGT errors.} The proposal trains the correctors first on synthetic perturbations of the reference. Here the main arm trains on VGGT's own errors, labeled from the reference. The synthetic arm is optional (phase P5).
+\item \textbf{Rotation and translation are edited separately.} A left-multiplied twist with only a rotational part, $\exp(\xi)T_{ij}$ with $\xi=(0,\phi)$, also rotates the translation: $\hat t_{ij}=\exp([\phi]_\times)t_{ij}$. A rotation repair would then move a correct translation direction by up to $\|\phi\|$. The plan therefore uses $(\hat R_{ij},\hat t_{ij})=(\exp([\phi]_\times)R_{ij},\,t_{ij})$ for rotation and a direction-only rotation of $t_{ij}$ for translation. This departs from the proposal's single SE(3) twist.
+\item \textbf{No scale repair.} VGGT predicts geometry only up to scale. Depth is scored after the frozen per-tuple scale $s$ and translation by direction only. Translation magnitude has no label.
+\item \textbf{Match truth is partial.} Correct positions exist only for \emph{decidable} tracks, whose query pixel has valid reference depth: a median of 153 out of 289 matches per pair.
+\item \textbf{Scope.} Pose edits are made per pair and are not propagated to the other pairs of a tuple. Depth edits are made per view. The test says nothing about the diagnoser, whose held-out macro-F1 (the mean over classes of the F1 score) is 0.48.
+\end{enumerate}
+
+\section{Questions}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Q1 Expressiveness & Can the bounded operators represent the fix at all? Answered by L0, which reads the reference.\\
+Q2 Trust & Does a non-learned repair already fix the error if it uses only the variables that $\cstar$ calls correct? Answered by L1.\\
+Q3 Learnability & Does $C_\phi(G,r,\cstar,I)$ fix the error on held-out scenes? Answered by L2.\\
+Q4 Value of the label & Does L2 lose its gain when the label is removed, wrong or shuffled? Answered by controls C1--C3.\\
+\bottomrule
+\end{tabularx}
+
+\section{Data and oracle labels}\label{sec:labels}
+The data is ETH3D at 518\,px: 13 scenes, 453 frames, 3,792 tuples with $N\in\{2,4,8\}$, and 45,392 view pairs, run through frozen VGGT with known intrinsics. ScanNet++ (50 scenes) joins once its error tables exist. The reference is ETH3D's laser depth and calibrated poses. True correspondences come from reprojecting the reference depth (\texttt{reference\_errors.py}). The errors are the Stage-0 errors, unchanged:
+\begin{gather*}
+e_D(i)=\frac{1}{|V_i|}\sum_{p\in V_i}\frac{|s\,D_i(p)-D_i\rf(p)|}{D_i\rf(p)},\qquad s=\operatorname{median}\frac{D\rf}{D^{(0)}},\\
+e_R(ij)=\angle\!\left(R_{ij}R_{ij}^{\mathrm{ref}\top}\right),\qquad e_t(ij)=\angle\!\left(t_{ij},t_{ij}\rf\right),\\
+e_M(ij)=\text{share of decidable matches with endpoint error}>4\,\text{px}.
+\end{gather*}
+Here $s$ is one scale per tuple, computed from $G^{(0)}$ and frozen for every edit, and $V_i$ is the set of pixels with valid reference depth (median 138,592 per view). The oracle fault set is
+\[
+\cstar=\{D_i: e_D(i)>0.05\}\cup\{R_{ij}: e_R(ij)>2^\circ\}\cup\{t_{ij}: e_t(ij)>5^\circ\}\cup\{M_{ij}: e_M(ij)>0.2\}.
+\]
+Depth bits are per view, so the oracle also says which view of a pair is wrong. The $D$, $R$ and $t$ bits exist for all 45,392 pairs. Only $M$ needs reference tracks (38,476 pairs). Of the 17,984 view instances, 2,411 are depth-faulty (13.4\%). They come from only 290 distinct frames, so the effective sample for the depth corrector is small.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Faulty among $(D,R,t)$ & Pairs & Share & Of which $M$ also faulty\\
+\midrule
+none & 25,651 & 66.7\% & 18,356\\
+$D$ only & 4,121 & 10.7\% & 3,419\\
+$R$ only & 1,958 & 5.1\% & 1,788\\
+$t$ only & 2,870 & 7.5\% & 2,311\\
+$D{+}R$ / $D{+}t$ / $R{+}t$ & 688 / 1,496 / 836 & 7.8\% & 626 / 1,244 / 811\\
+$D{+}R{+}t$ & 856 & 2.2\% & 841\\
+\bottomrule
+\end{tabular}
+\caption{The 38,476 ETH3D pairs with all four labels, split by fault pattern; a pair counts as $D$-faulty if either of its views is. Thresholds: 5\%, $2^\circ$, $5^\circ$, 20\% at 4\,px.}
+\end{table}
+
+\section{Bounded operators}
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+Variable & Operator (changes this variable only) & Bound\\
+\midrule
+Depth $D_i$ & $\hat D_i=D_i\exp(\Delta_i)$, with $\Delta_i$ predicted on an $88\times128$ grid and bilinearly upsampled to 518\,px & $|\Delta_i|\le b_D$\\
+Rotation $R_{ij}$ & $\hat R_{ij}=\exp([\phi]_\times)R_{ij}$, with $t_{ij}$ kept bit-identical & $\|\phi\|\le b_R$\\
+Translation $t_{ij}$ & $\hat t_{ij}=\exp([\omega]_\times)t_{ij}$, $\omega=a_1n_1+a_2n_2$ with $n_1,n_2\perp t_{ij}$: turns the direction by exactly $\|a\|$ and keeps $\|t_{ij}\|$ & $\|a\|\le b_t$\\
+Matches $M_{ij}$ & a weight $w_m\in[0,1]$ per match; prune $w_m<0.5$ & ---\\
+\bottomrule
+\end{tabularx}
+
+Each bound is enforced with $b\tanh(\cdot)$, applied radially for vectors. A pose edit is written back as $\hat T_j=\hat T_{ij}T_i$. When several variables are faulty, they are repaired in the order $M\rightarrow(R,t)\rightarrow D$, because the pose repair reads the matches and the depth repair reads the pose.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Variable (faulty cases) & Candidate bound & Faulty cases within the bound\\
+\midrule
+Rotation (6,768 pairs) & $5^\circ$ / $\mathbf{10^\circ}$ / $15^\circ$ & 80.7\% / \textbf{91.3\%} / 93.5\%\\
+Translation direction (8,772 pairs) & $10^\circ$ / $\mathbf{20^\circ}$ / $30^\circ$ / $45^\circ$ & 53.7\% / \textbf{78.8\%} / 86.2\% / 90.9\%\\
+Depth, view AbsRel (2,411 views) & 0.10 / \textbf{0.15} / 0.20 & 75.6\% / \textbf{95.1\%} / 99.0\%\\
+\bottomrule
+\end{tabular}
+\caption{The part of the Stage-0 faults that a perfect bounded edit could remove entirely. Proposed values in bold; they need sign-off. For depth, the view's mean AbsRel stands in for the per-pixel log bound, which is measured in phase P0. $b_D=0.15$ allows depth ratios in $[0.86,1.16]$. Faults beyond the bound are reported separately; they are cases for the abstention gate.}
+\end{table}
+
+\section{Three levels}
+\textbf{L0, oracle edit.} L0 reads the reference and gives the ceiling of each operator family.
+\begin{itemize}
+\item Rotation: $\phi^\star=\clip_{b_R}\log\!\left(R_{ij}\rf R_{ij}^\top\right)$. Translation: turn $t_{ij}$ toward $t_{ij}\rf$ by $\min(e_t,b_t)$. Within the bound, pose is fixed exactly by construction.
+\item Depth, as a ladder of families $\mathcal P$: one constant per view; affine in $(u,v)$; a bilinear $11\times16$ grid; an $88\times128$ grid; per pixel. For each family,
+$\Delta_i^\star=\arg\min_{\Delta\in\mathcal P}\sum_{p\in V_i}\rho_{\mathrm{Huber}}\!\big(\log D_i\rf(p)-\log s D_i(p)-\Delta(p)\big)$, then clipped to $b_D$. The ladder shows how much spatial detail the depth corrector needs. If one constant per view closes most of the gap, the depth head becomes a scalar regressor.
+\item Matches: keep exactly the decidable matches with endpoint error $\le4$\,px, and keep every undecidable match.
+\end{itemize}
+
+\textbf{L1, trust-set geometric repair.} L1 uses no learning and no reference. It takes constraints only from variables that $\cstar$ calls correct.
+\begin{itemize}
+\item $M_{ij}$ faulty: if $D_i$ and $T_{ij}$ are correct, prune matches whose reprojection through $D_i$ and $T_{ij}$ misses by more than 4\,px. Otherwise keep the inliers of the RANSAC essential matrix.
+\item $R_{ij}$ or $t_{ij}$ faulty: there are three candidate poses. The first comes from the essential matrix of the repaired matches and needs neither $D$ nor $T$. The others are PnP from $D_i$ (if $D_i$ is correct) and PnP from $D_j$ (if $D_j$ is correct). Take the candidate with the highest inlier fraction, move only the faulty component toward it, and clip to the bound.
+\item $D_i$ faulty: targets come from every partner $k$ in the tuple whose $D_k$, $R_{ik}$ and $t_{ik}$ are all correct. Each such partner gives its depth carried into view $i$ through $T_{ik}$ (dense) and its matches triangulated with $T_{ik}$ (sparse). Fit $\Delta_i$ with the family that L0 selects, then clip. Views with no trusted partner are left unedited and counted.
+\item Sanity check: on all-correct configurations the L1 targets must be near zero. Their spread is the noise floor, which includes the up-to-5\% error of ``correct'' partners and the unlabeled translation magnitude.
+\end{itemize}
+
+\textbf{L2, learned corrector $C_\phi(G,r,\cstar,I)$.} There is one head per variable, held in a registry. $\cstar$ enters both as input bits and as the edit mask.
+\begin{itemize}
+\item Pose head: an MLP 64--64. Inputs are the pair's evidence $r$ (Stage-0 groups, plus the v2 groups once they exist), the L1 candidate poses expressed relative to $T_{ij}$, their inlier fractions, the parallax, and $\cstar$. Outputs are $\phi$ and $a$. On the faulty components, the loss is $\|\hat R_{ij}-R_{ij}\rf\|_F^2+\big(1-\cos\angle(\hat t_{ij},t_{ij}\rf)\big)$.
+\item Match head: a per-match MLP 32--32 with a pooled pair context. Inputs are the Sampson distance to the robust essential matrix, the reprojection residual through $D$ and $T$, the track confidence and visibility, the pair evidence, and $\cstar$. Output is $w_m$, trained with binary cross-entropy against the oracle inlier bit on decidable matches.
+\item Depth head: a small U-Net with 32--64--96 channels, the same widths as the map diagnoser. It works on per-view maps at $88\times128$: RGB, $\log D_i$ normalized by its median, the log confidence, and the L1 partner cues, each partner cue masked by $\cstar$. Output is $\Delta_i$. The loss is masked $L_1$ on $\log D_i\rf-\log sD_i-\Delta_i$ over $V_i$.
+\item Never an input: $s$, reference depth or poses, reference tracks, the decidable mask, or any $e$. By design, $\cstar$ is the only reference-derived input. A feature whitelist in the config plus an assert enforce this.
+\end{itemize}
+
+\section{Controls}
+All controls use the same pairs, splits and seeds as L2.
+\begin{itemize}
+\item[C0] No edit: $G^{(0)}$ as is.
+\item[C1] Diagnosis-free: the L2 network with the label input set to zero, so the parameter count is the same. It may edit every variable and is trained with an edit penalty $\lambda\,|\text{edit}|$ on correct variables, $\lambda\in\{0.1,1,10\}$.
+\item[C2] Wrong label: each faulty case gets the label of a variable that is correct, where one exists.
+\item[C3] Shuffled labels: $\cstar$ is permuted across the pairs of each test scene.
+\item[C4] Forced edit: correct variables are labeled faulty. This measures the cost of a diagnoser false positive and is an input for the gate.
+\item[C5] Random bounded edit: a lower anchor.
+\item[C6] Optional: two-view robust bundle adjustment on all variables, the proposal's diagnosis-free geometric baseline.
+\end{itemize}
+
+\section{Metrics and statistics}
+For each variable and method on held-out scenes, $e^{(0)}$ is the error before the edit and $e^{(1)}$ the error after it.
+\begin{itemize}
+\item Fix rate: $\Pr[e^{(1)}\le\tau\mid e^{(0)}>\tau]$, where $\tau$ is the variable's threshold.
+\item Gap closed: the median of $(e^{(0)}-e^{(1)})/(e^{(0)}-e^{\mathrm{L0}})$ over faulty cases where L0 lowers the error.
+\item Harm rate: $\Pr[e^{(1)}>e^{(0)}]$ over edited cases.
+\item Collateral damage: the change in error of variables that $\cstar$ calls correct, and the share of them pushed over their threshold. This is zero by construction under $\cstar$ and nonzero for C1--C4.
+\item Matches: the outlier share among kept decidable matches; inlier recall (kept inliers divided by all inliers); and $e_R$ and $e_t$ of the essential-matrix pose from the kept matches.
+\item Secondary: point-cloud accuracy and completeness per tuple (\texttt{pointmap.py}).
+\end{itemize}
+Results are stratified by within versus beyond the bound, by $N$, by parallax tercile, and by scene. The split is leave-one-scene-out: 13 rounds, where a round is one training run with one scene held out for testing, with 2 validation scenes per round and seeds 0, 1 and 2. Uncertainty is reported as a 95\% interval from a scene bootstrap (2,000 draws, seed 0) and as mean $\pm$ std over the seeds. Arms are compared pairwise on identical cases.
+
+\section{Success criteria and decisions}
+The following criteria are proposals and must be confirmed before any run. They apply to faults within the bound, on held-out scenes.
+\begin{itemize}
+\item[S1] Expressive: the chosen depth family closes at least 80\% of the gap under L0. Pose is exact under L0 by construction.
+\item[S2] Learnable: for each of $D$, $R$ and $t$, L2 reaches a fix rate of at least 50\%, closes at least 50\% of the gap, and has a harm rate of at most 10\%. For matches, the kept outlier share is at most 20\% at an inlier recall of at least 80\%.
+\item[S3] The label matters: for at least one of $D$, $R$ and $t$, L2 with $\cstar$ beats C1 in fix rate with non-overlapping 95\% intervals, and C2 and C3 fall below $\cstar$.
+\item[S4] Learning matters: L2 is at least as good as L1. Otherwise L1 becomes the corrector.
+\end{itemize}
+
+\begin{tabularx}{\linewidth}{@{}LLL@{}}
+\toprule
+Observation & Reading & Next\\
+\midrule
+L0 falls short (depth ladder) & The operator family or bound is too weak & Change the family or bound; do not train\\
+L1 close to L0 & Trust sets alone repair the error & L2 must beat L1, or L1 is used\\
+L2 with $\cstar$ clearly above C1 & Perfect diagnosis helps the repair & Rerun with the diagnoser's $\hat c$; the gap to the oracle is the diagnoser's cost\\
+L2 with $\cstar$ close to C1 & Even perfect diagnosis does not help on VGGT/ETH3D & Core hypothesis unsupported here; check ScanNet++ before concluding\\
+L2 good within the bound, poor beyond it & Large errors are outside the operators' reach & The gate abstains on them\\
+Good on one dataset, poor on the other & Transfer gap & Train on both datasets\\
+\bottomrule
+\end{tabularx}
+
+\section{Phases and compute (Kaggle only)}
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+Phase & Work & Machine\\
+\midrule
+P0 & Repair inputs. Per pair: candidate poses (essential matrix, PnP in both directions) with inlier fractions, per-match features, and oracle inlier bits. Per view: $88\times128$ maps with the reference log-depth target and its valid mask. Also the L0 ceilings and bound coverage. \textbf{Gate: sign-off on the bounds and the depth family.} & CPU, 3 accounts\\
+P1 & L1 trust-set repair, scored with the unchanged \texttt{reference\_errors.py} & CPU\\
+P2 & L2 heads: pose and match (13 rounds $\times$ 3 seeds), then depth & CPU / 2$\times$T4\\
+P3 & Controls C1--C5; only C1 trains (3 values of $\lambda$ $\times$ 3 seeds) & 2$\times$T4\\
+P4 & ScanNet++, once its tables exist: train on one dataset, test on the other & 2$\times$T4\\
+P5 & Optional synthetic arm: perturb the reference with the inverse operators, train, test on natural errors & 2$\times$T4\\
+\bottomrule
+\end{tabularx}
+
+Cost estimate: the map diagnoser took 73 minutes for 13 rounds on 2$\times$T4. By analogy, one depth-head run (one arm, one seed) takes about 1--1.5 hours. The 12 depth runs in P2--P3 ($\cstar$ and C1 at 3 values of $\lambda$, each with 3 seeds) come to roughly 15 job-hours, or about 3 hours of wall clock over 6 concurrent slots. The pose and match heads take minutes per round on CPU.
+
+\section{Implementation}
+This covers steps 2--4 of the README roadmap. None of Person 1's code changes.
+\begin{itemize}
+\item \path{src/georeflect/repair/operators.py}: the four bounded operators, in a registry.
+\item \path{repair/oracle.py}: $\cstar$ per view and per pair; the L0 edits and the depth ladder.
+\item \path{repair/classical.py}: L1. It reuses \path{match_geometry}, \path{_pnp} and \path{_triangulate} from \path{evidence.py} and \path{match_residuals} from \path{pair_maps.py}.
+\item \path{repair/correctors.py}: the L2 heads, in a registry. \path{repair/metrics.py}: fix rate, gap closed, harm rate and collateral damage.
+\item Scripts: \path{build_repair_inputs.py}, \path{run_reference_repairs.py} (L0 and L1), \path{train_corrector.py}, \path{eval_corrector.py}, and \path{summarize_repair.py} (CSV and LaTeX tables).
+\item Configs in \path{configs/repair_inputs/}, \path{configs/corrector/} and \path{configs/kaggle/eth3d_518_repair_*.json}, each named from its values, e.g.\ \path{pose_mlp_64_64__rot_10__tdir_20__oracle_labels__leave_one_scene_out__seed_0}.
+\item Tests, run on Kaggle. A zero edit is the identity. The bounds hold. Each operator changes only its own variable; in particular, a rotation edit leaves $t_{ij}$ bit-identical. Each operator undoes its own perturbation. L0 applied to the reference gives zero error. L1 pose from exact reference matches returns the reference pose. The input whitelist rejects reference columns.
+\end{itemize}
+
+\section{Parameters to confirm before any run}
+\begin{tabularx}{\linewidth}{@{}lll@{}}
+\toprule
+Parameter & Proposed & Source\\
+\midrule
+Fault thresholds & depth 5\%, rotation $2^\circ$, direction $5^\circ$, 20\% of matches at 4\,px & Stage 0\\
+Bounds $b_R$, $b_t$, $b_D$ & $10^\circ$, $20^\circ$, 0.15 & coverage 91 / 79 / 95\%\\
+Match pruning & $w_m<0.5$ & ---\\
+Depth output grid & $88\times128$, upsampled & revised after the L0 ladder\\
+Edit penalty $\lambda$ (C1) & 0.1, 1, 10 & ---\\
+Optimizer & Adam, learning rate $10^{-3}$, weight decay $10^{-4}$ & as in the diagnosers\\
+Batch & 512 pairs (pose, match); 128 views (depth) & ---\\
+Epochs & at most 80; early stop with patience 8 on validation loss & as in the map diagnoser\\
+Seeds & 0, 1, 2 & ---\\
+Split & leave-one-scene-out, 13 rounds, 2 validation scenes & as in the diagnosers\\
+Data & ETH3D 518\,px, $N\in\{2,4,8\}$, known intrinsics & Stage 0\\
+Kaggle & own, friend, friend2; 2 jobs each & ---\\
+\bottomrule
+\end{tabularx}
+
+\end{document}

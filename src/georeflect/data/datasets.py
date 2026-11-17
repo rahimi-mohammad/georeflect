@@ -6,7 +6,7 @@ import shutil
 import time
 import urllib.request
 from dataclasses import dataclass, fields
-from typing import Dict, List
+from typing import Any, Dict, List
 
 from georeflect.data.resample import FootprintConfig
 from georeflect.registry import Registry
@@ -24,6 +24,8 @@ class PrepareConfig:
     image_width: int
     size_multiple: int
     footprint: FootprintConfig
+    # New - 2026-11-12
+    dataset_params: Dict[str, Any]
 
     @classmethod
     def from_json(cls, path: str) -> "PrepareConfig":

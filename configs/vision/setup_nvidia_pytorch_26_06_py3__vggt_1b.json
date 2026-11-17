@@ -1,0 +1,23 @@
+{
+ "resources": {
+  "gpus": 1,
+  "cpus_per_gpu": 14,
+  "time": "02:00:00"
+ },
+ "setup_env": true,
+ "inputs": [],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/fetch_checkpoint.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json"
+   }
+  ]
+ ]
+}

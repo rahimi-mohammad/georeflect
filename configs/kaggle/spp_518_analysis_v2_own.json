@@ -1,0 +1,23 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-scannetpp-518-eval-tables"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/analyze_diagnosis.py --config configs/analysis/vggt_1b__known_intrinsics__plus_shape_pnp_dense_photo__hist_gradient_boosting_balanced__absolute_depth_0.05_rot_2_tdir_5_match_0.2__group_ablation_depth_and_pose_vs_depth.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_40__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/analysis"
+   }
+  ]
+ ]
+}

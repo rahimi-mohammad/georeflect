@@ -1,0 +1,53 @@
+{
+ "resources": {
+  "gpus": 8,
+  "cpus_per_gpu": 14,
+  "time": "12:00:00"
+ },
+ "setup_env": false,
+ "inputs": [
+  "scannetpp_518_frames_300_count_200_prep"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {IN} --out-root {OUT}/backbone --shard 0 --num-shards 8"
+   },
+   {
+    "gpu": 1,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {IN} --out-root {OUT}/backbone --shard 1 --num-shards 8"
+   },
+   {
+    "gpu": 2,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {IN} --out-root {OUT}/backbone --shard 2 --num-shards 8"
+   },
+   {
+    "gpu": 3,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {IN} --out-root {OUT}/backbone --shard 3 --num-shards 8"
+   },
+   {
+    "gpu": 4,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {IN} --out-root {OUT}/backbone --shard 4 --num-shards 8"
+   },
+   {
+    "gpu": 5,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {IN} --out-root {OUT}/backbone --shard 5 --num-shards 8"
+   },
+   {
+    "gpu": 6,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {IN} --out-root {OUT}/backbone --shard 6 --num-shards 8"
+   },
+   {
+    "gpu": 7,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_300__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --data-roots {IN} --out-root {OUT}/backbone --shard 7 --num-shards 8"
+   }
+  ]
+ ]
+}

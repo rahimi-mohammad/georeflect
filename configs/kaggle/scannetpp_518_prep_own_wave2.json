@@ -1,0 +1,31 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": true,
+ "pip": [
+  "open3d==0.20.0"
+ ],
+ "dataset_sources": [
+  "georeflect-scannetpp-nvs-sem-val-frames-60"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/scannetpp_nvs_sem_val_width_518__frames_60.json --data-root {OUT}/data --raw-root /kaggle/input --scenes 7bc286c1b6 825d228aec 9071e139d9 99fa5c25e1 a24f64f7fb a8bf42d646 a980334473 ac48a9b736 acd95847c5 b0a08200c9 bcd2436daf bde1e479ad c49a8c6cff c4c04e6d6c c50d2d1d42 c5439f4607 cc5237fd77 d755b3d9d8 e398684d27 e7af285f7d f2dc06b1d2 f3685d06a9 f3d64c30f8 f9f95681fd fb5a96b1a2"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/build_tuples.py --config configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_40__min_overlap_0.2__seed_0.json --data-roots {OUT}/data --out-root {OUT}/data"
+   }
+  ]
+ ]
+}

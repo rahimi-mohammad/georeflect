@@ -13,12 +13,18 @@ whether explicit diagnosis beats diagnosis-free correction with the same budget.
 | Path | Contents |
 |---|---|
 | `src/georeflect/geometry.py` | SO(3) and SE(3) maps, poses, projection, reprojection, error angles |
-| `src/georeflect/data/` | Dataset adapters (ETH3D), resampling to the backbone resolution, pair overlap, tuple samplers |
+| `src/georeflect/data/` | Dataset adapters (ETH3D; ScanNet++ DSLR with depth ray-cast from the mesh), resampling to the backbone resolution, pair overlap, tuple samplers |
 | `src/georeflect/backbones/` | Backbone registry, VGGT wrapper with tracks from every view, query samplers, output store |
 | `src/georeflect/estimates.py`, `reference_errors.py` | G^(0) from a backbone record; depth, pose and match errors against the reference |
-| `scripts/` | Entry points: `prepare_scenes.py`, `build_tuples.py`, `report_tuple_samples.py`, `fetch_checkpoint.py`, `run_backbone.py`, `measure_errors.py` |
+| `src/georeflect/reference.py` | The reference geometry written as a G^(0), with true correspondences as tracks |
+| `src/georeflect/evidence.py` | Evidence groups reproj, vis, epi, pose, scale, cycle, and the optional shape, pnp, dense, photo; each with a validity bit |
+| `src/georeflect/pointmap.py` | Point-cloud accuracy and completeness after Umeyama alignment, the VGGT paper's ETH3D protocol |
+| `src/georeflect/diagnosis_analysis.py` | Joins errors with evidence, adds symmetric and tuple-context features: error rates, fault co-occurrence, rank correlations, leave-one-scene-out AUROC and six-way scores |
+| `src/georeflect/diagnoser/` | The diagnosis classifier: labels as actions, feature scaling, scene-disjoint and cross-dataset splits, MLP, gradient-boosted trees, training loop, checkpoints |
+| `scripts/` | Entry points: `prepare_scenes.py`, `build_tuples.py`, `report_tuple_samples.py`, `fetch_checkpoint.py`, `run_backbone.py`, `measure_errors.py`, `compute_evidence.py`, `measure_pointmaps.py`, `analyze_diagnosis.py`, `train_diagnoser.py`, `eval_diagnoser.py`, `run_tree_diagnoser.py`, `run_tests.py` |
 | `configs/` | One JSON per run; every output is named after the config that made it |
-| `tools/kaggle/` | Build, push and fetch Kaggle kernels that run `scripts/` on Kaggle machines |
+| `tools/kaggle/` | Build, push and fetch Kaggle kernels that run `scripts/` on Kaggle machines; stage private datasets (`stage_scannetpp.py`, `stage_tables.py`, `kdataset.py`) |
+| `tools/vision/` | The same jobs as Slurm batch jobs on the VISION cluster: `vjob.py`, job generators, environment setup, ScanNet++ download |
 | `tests/` | CPU unit tests |
 | `docs/conventions.md` | Frames, poses, depth, pixels, updates and alignment. Read before writing code |
 | `docs/data_format.md` | Prepared scenes, tuple manifests, and the per-tuple file both halves read and write |
@@ -42,8 +48,11 @@ file names in the folder given by `GEOREFLECT_KAGGLE_CRED_DIR`.
 export GEOREFLECT_KAGGLE_CRED_DIR=/path/to/kaggle-keys
 .venv/bin/python tools/kaggle/kjob.py push   --job configs/kaggle/<job>.json
 .venv/bin/python tools/kaggle/kjob.py status --job configs/kaggle/<job>.json
-.venv/bin/python tools/kaggle/kjob.py output --job configs/kaggle/<job>.json
+.venv/bin/python tools/kaggle/kjob.py output --job configs/kaggle/<job>.json --pattern '\.(csv|json|log|txt)$'
 ```
+
+`output` pages through every output file and downloads only those whose path matches `--pattern`,
+so tables and logs can be fetched without the large backbone caches.
 
 A job file names its account, machine (`cpu` or `gpu_t4x2`), pip packages, earlier kernels
 whose outputs it reads (`kernel_sources`), and its steps; runs within a step share the machine.
@@ -52,13 +61,64 @@ The kernel embeds the working tree, so each kernel version is the exact code tha
 its `job_summary.json` records the git revision, with `-dirty` if changes were uncommitted.
 Outputs land in `outputs/kaggle/georeflect-<job>/`.
 
+## Running on VISION
+
+The large runs go to the TAMU VISION cluster (Slurm, 8 H200 per node, 14 cores per GPU, 48 h limit).
+Jobs use the same step format as Kaggle, in `configs/vision/<job>.json`, with `resources`
+(`gpus`, `cpus_per_gpu`, `time`), `inputs` (earlier jobs) and `{IN}`/`{RAW}` in place of `/kaggle/input`.
+`configs/vision/cluster.json` holds the login alias, the scratch root, the container image and the QoS.
+
+```
+# once per session, in Terminal with WARP connected (Duo prompt)
+ssh -fNM -o ControlPath=~/.ssh/cm-vision -o ControlPersist=12h vision
+.venv/bin/python tools/vision/vjob.py push   --job configs/vision/<job>.json
+.venv/bin/python tools/vision/vjob.py status --job configs/vision/<job>.json
+.venv/bin/python tools/vision/vjob.py output --job configs/vision/<job>.json --pattern '\.(csv|json|log|txt)$'
+.venv/bin/python tools/vision/vjob.py upload --name <input name> --src <local tables folder>
+```
+
+`push` copies the working tree into `<root>/runs/<job>/code`, links each input's `out/` under
+`inputs/`, and submits with `--dependency=afterok` on inputs still queued or running; it refuses
+to touch a run folder that exists. Every job runs in the NGC PyTorch container with the venv built
+by the setup job (`setup_env: true`, `tools/vision/setup_env.sh`, `tools/vision/requirements.txt`),
+which also saves the image as a squashfs and caches the VGGT checkpoint; later jobs run offline.
+`tools/vision/make_pipeline_jobs.py` writes the prepare, backbone and evaluation jobs of one tuple
+set; `tools/kaggle/make_diagnoser_job.py --platform vision` writes the diagnoser jobs.
+`tools/vision/download_scannetpp.py` runs the official ScanNet++ download on a login node.
+
 ## Stage 0: is the evidence informative?
 
-- [x] 1. Input tuples: ETH3D resampled to 518 px, pair overlap, tuples for N = 2, 4, 8; jobs `eth3d_518_prep_*`
-- [ ] 2. Frozen VGGT on every tuple: `run_backbone.py`, jobs `eth3d_518_vggt_*`; Kaggle run pending
-- [ ] 3. Initial estimates and their errors against the reference: `measure_errors.py`
-- [ ] 4. Evidence features
-- [ ] 5. Injected-fault response and natural-error separability
+- [x] 1. Input tuples: ETH3D resampled to 518 px, pair overlap, tuples for N = 2, 4, 8; jobs `eth3d_518_prep_*`; 13 scenes, 454 photos, 3,792 tuples
+- [x] 2. Frozen VGGT on every tuple: `run_backbone.py`, jobs `eth3d_518_vggt_*`; 12 T4-hours, 45,392 view pairs
+- [x] 3. Initial estimates and their errors against the reference: `measure_errors.py`, jobs `eth3d_518_eval_*`
+- [x] 4. Evidence features: `compute_evidence.py`; zero on the reference geometry (`--source reference`)
+- [x] 5a. Natural-error separability: `analyze_diagnosis.py`, jobs `eth3d_518_analysis_*`
+- [ ] 5b. Injected-fault response
+- [x] 6. Diagnosis classifier on natural errors: `train_diagnoser.py` then `eval_diagnoser.py`, jobs `eth3d_518_diagnoser_*`
+- [x] Baseline reproduction: VGGT paper Table 3 on ETH3D, `measure_pointmaps.py` on the `uniform_random` ten-frame sets, jobs `eth3d_518_pointmap_*`
+- [ ] 7. Second dataset: ScanNet++ `nvs_sem_val` (50 scenes, 60 DSLR frames each, depth ray-cast from the mesh), 40 tuples per N and scene; jobs `scannetpp_518_*`
+- [ ] 8. Evidence groups shape, pnp, dense, photo and tuple context: `compute_evidence.py` with the `__plus_shape_pnp_dense_photo` config, jobs `eth3d_518_evidence_v2_*`
+- [ ] 9. Diagnoser across datasets (fixed thresholds; MLP, 3 seeds, and boosted trees): `configs/diagnoser/*__absolute_*`, `configs/diagnoser_trees/`
+
+### Results, 2026-11-10
+
+Held-out scene scores use leave-one-scene-out over 13 scenes, known intrinsics, and "wrong" = depth over 5%, rotation over 2 deg,
+translation direction over 5 deg, more than 20% of matches off by over 4 px.
+
+| Quantity | Value |
+|---|---|
+| ETH3D point-cloud error, Overall (paper 0.677) | 0.405, std 0.128 over 5 draws of ten frames per scene |
+| Pairs with depth wrong / pose wrong | 19% / 23% of 38,476 |
+| Pairs with a depth or pose fault where only one of the two is wrong | 76% |
+| AUROC, pose-wrong vs depth-wrong: evidence / VGGT confidence / both | 0.788 / 0.603 / 0.816 |
+| AUROC, rotation wrong: evidence / confidence | 0.877 / 0.746 |
+| AUROC, translation wrong: evidence / confidence | 0.893 / 0.625 |
+| AUROC, depth wrong: evidence / confidence | 0.727 / 0.708 |
+| AUROC, matches wrong: evidence / confidence | 0.949 / 0.929 |
+| Point-cloud error scoring every predicted pixel: accuracy / completeness / overall | 0.679 / 0.393 / 0.536 |
+| Six-way diagnoser (MLP 64-64), held-out macro-F1: evidence / confidence / both / most-common class | 0.479 / 0.310 / 0.477 / 0.118 |
+| Same, balanced accuracy: evidence / confidence (chance 0.167) | 0.573 / 0.359 |
+| Six-way diagnoser on evidence, macro-F1 at width 64 / 96 / 128 | 0.479 / 0.484 / 0.493 |
 
 ## Work split
 

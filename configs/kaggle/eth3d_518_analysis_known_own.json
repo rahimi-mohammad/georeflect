@@ -1,0 +1,10 @@
+{
+  "account": "own",
+  "machine": "cpu",
+  "internet": false,
+  "pip": [],
+  "dataset_sources": ["georeflect-eth3d-518-eval-tables"],
+  "steps": [
+    [{"gpu": null, "cmd": "scripts/analyze_diagnosis.py --config configs/analysis/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__hist_gradient_boosting__3_threshold_sets.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/analysis"}]
+  ]
+}

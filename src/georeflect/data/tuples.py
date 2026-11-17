@@ -97,6 +97,22 @@ def covisible_growth(O: np.ndarray, n_views: int, count: int, cfg: SamplerConfig
     return sorted(chosen)
 
 
+# New - 2026-11-10
+@TUPLE_SAMPLERS.register("uniform_random")
+def uniform_random(O: np.ndarray, n_views: int, count: int, cfg: SamplerConfig,
+                   rng: np.random.Generator) -> List[Tuple[int, ...]]:
+    F = O.shape[0]
+    assert cfg.min_overlap == 0, "uniform_random applies no overlap constraint; set min_overlap to 0"
+    if n_views > F:
+        return []
+    chosen = set()
+    for _ in range(cfg.attempts_per_tuple * count):
+        if len(chosen) == count:
+            break
+        chosen.add(tuple(sorted(int(i) for i in rng.choice(F, size=n_views, replace=False))))
+    return sorted(chosen)
+
+
 def tuple_name(scene: str, frames: Sequence[int]) -> str:
     return f"{scene}__n{len(frames)}__f_{'_'.join(str(f) for f in frames)}"
 

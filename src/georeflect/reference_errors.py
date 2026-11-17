@@ -8,7 +8,8 @@ import numpy as np
 import torch
 
 from georeflect.estimates import InitialEstimate
-from georeflect.geometry import relative_pose, reproject, rotation_error_deg, translation_direction_error_deg
+from georeflect.geometry import relative_pose, rotation_error_deg, translation_direction_error_deg
+from georeflect.reference import correspondences_from_view
 
 
 # New - 2026-11-09
@@ -58,31 +59,13 @@ def reference_tracks(est: InitialEstimate, ref_depth: np.ndarray, ref_T: np.ndar
                      tol: float) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     # where each track's query pixel really lands in every view, and whether it is visible there
     Q, N = est.tracks_vis.shape
-    H, W = ref_depth.shape[1:]
     uv_ref = np.full((Q, N, 2), np.nan)
     visible = np.zeros((Q, N), bool)
-    q_view = est.tracks_query_view
-    q_uv = est.tracks_uv[np.arange(Q), q_view]
-    qu, qv = np.round(q_uv[:, 0]).astype(int), np.round(q_uv[:, 1]).astype(int)
-    inb = (qu >= 0) & (qu < W) & (qv >= 0) & (qv < H)
-    q_depth = np.zeros(Q)
-    q_depth[inb] = ref_depth[q_view[inb], qv[inb], qu[inb]]
-    decidable = q_depth > 0
-    for k in np.unique(q_view):
-        rows = np.flatnonzero((q_view == k) & decidable)
-        if rows.size == 0:
-            continue
-        for j in range(N):
-            T_kj = relative_pose(torch.from_numpy(ref_T[k]), torch.from_numpy(ref_T[j]))
-            uv, z = reproject(torch.from_numpy(q_uv[rows]), torch.from_numpy(q_depth[rows]),
-                              torch.from_numpy(K[k]), torch.from_numpy(K[j]), T_kj)
-            uv, z = uv.numpy(), z.numpy()
-            u, v = np.round(uv[:, 0]).astype(int), np.round(uv[:, 1]).astype(int)
-            ok = (z > 0) & (u >= 0) & (u < W) & (v >= 0) & (v < H)
-            dj = np.zeros(rows.size)
-            dj[ok] = ref_depth[j, v[ok], u[ok]]
-            uv_ref[rows, j] = uv
-            visible[rows, j] = ok & (dj > 0) & (np.abs(z - dj) <= tol * dj)
+    decidable = np.zeros(Q, bool)
+    for k in np.unique(est.tracks_query_view):
+        rows = np.flatnonzero(est.tracks_query_view == k)
+        uv_ref[rows], visible[rows], decidable[rows] = correspondences_from_view(
+            int(k), est.tracks_uv[rows, k], ref_depth.astype(np.float64), ref_T, K, tol)
     return uv_ref, visible, decidable
 
 
@@ -111,6 +94,10 @@ def tuple_errors(est: InitialEstimate, ref_depth: np.ndarray, ref_T: np.ndarray,
             pairs.append({"view_i": i, "view_j": j, "rotation_error_deg": rot, "translation_direction_error_deg": tdir,
                           "depth_abs_rel_i": views[i]["depth_abs_rel"], "depth_abs_rel_j": views[j]["depth_abs_rel"],
                           **pair_match_errors(est, uv_ref, visible, decidable, i, j, cfg)})
+    # New - 2026-11-10
+    focal = np.stack([est.pred_K[:, 0, 0] / est.K[:, 0, 0], est.pred_K[:, 1, 1] / est.K[:, 1, 1]], -1).mean(-1) - 1
     for v in views:
-        v["depth_scale"] = s
+        v.update({"depth_scale": s, "focal_rel_error": float(focal[v["view"]])})
+    for p in pairs:
+        p["focal_abs_rel_error_max"] = float(max(abs(focal[p["view_i"]]), abs(focal[p["view_j"]])))
     return pairs, views

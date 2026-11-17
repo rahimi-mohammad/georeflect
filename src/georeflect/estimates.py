@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, Tuple
+from typing import Callable, Dict, Tuple
 
 import numpy as np
+
+from georeflect.registry import Registry
 
 
 # New - 2026-11-09
@@ -39,3 +41,9 @@ class InitialEstimate:
         idx = np.flatnonzero(keep)
         conf = np.minimum(self.tracks_conf[idx, i], self.tracks_conf[idx, j])
         return self.tracks_uv[idx, i], self.tracks_uv[idx, j], conf, idx
+
+
+# New - 2026-11-10
+ESTIMATE_INTRINSICS: Registry[Callable[[InitialEstimate], np.ndarray]] = Registry("estimate intrinsics")
+ESTIMATE_INTRINSICS.register("known")(lambda est: est.K)
+ESTIMATE_INTRINSICS.register("predicted")(lambda est: est.pred_K)
