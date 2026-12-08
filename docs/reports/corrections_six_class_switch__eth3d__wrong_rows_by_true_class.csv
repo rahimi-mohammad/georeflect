@@ -1,5 +1,0 @@
-variable,wrong_rows,true_class_clean,true_class_depth,true_class_rotation,true_class_translation,true_class_match,true_class_ambiguous
-match,29396,0.0,0.0,0.0,0.0,0.6244386991427405,0.3755613008572595
-rotation,4338,0.0,0.0,0.039188566159520516,0.0,0.0,0.9608114338404795
-translation,6058,0.0,0.0,0.0,0.09227467811158799,0.0,0.907725321888412
-depth,7161,0.0,0.0980310012568077,0.0,0.0,0.0,0.9019689987431923

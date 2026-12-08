@@ -89,53 +89,6 @@ which also saves the image as a squashfs and caches the VGGT checkpoint; later j
 set; `tools/kaggle/make_diagnoser_job.py --platform vision` writes the diagnoser jobs.
 `tools/vision/download_scannetpp.py` runs the official ScanNet++ download on a login node.
 
-## Final report
-
-The folder `final_report/` holds the whole report and can be uploaded to Overleaf as one project:
-`final_report.tex` (NeurIPS 2026 style), `neurips_2026.sty`, `figures/` and `inputs/` (the numbers of the presentation
-and the rows of the main table). The files in `figures/` and `inputs/` are copies of the outputs below; after
-regenerating any of them, copy them again:
-
-```
-R=final_report C=vggt_1b__eth3d__scannetpp__cut_grid_0_to_1_step_0.05__seed_0
-cp docs/slides/georeflect_final_presentation__numbers.tex docs/reports/main_table__${C}__rows__*.tex $R/inputs/
-cp docs/slides/georeflect_final_presentation__figure__{flagged_by_error_size,match_corrector_example__eth3d,depth_corrector_example__eth3d}.pdf \
-   docs/reports/fault_venn__$C.pdf docs/reports/framework_figure__*.png $R/figures/
-```
-
-The main table (pairs with no fault and pairs with a wrong variable, for frozen VGGT, the method, the upper bound
-and three ablations) is recomputed from the per-row results of four Kaggle jobs: `eth3d_518_pipelines_stage_1_seed_0_own`,
-`eth3d_518_stage_2_seed_0_own`, `spp_518_pipelines_stage_1_seed_0_own`, `spp_518_pipelines_stage_2_seed_0_own`
-(configs in `configs/kaggle/`, outputs fetched with `kjob.py output` into `outputs/kaggle/georeflect-<job>/`).
-
-```
-.venv/bin/python scripts/make_main_table.py --results-root outputs/kaggle --out-root docs/reports \
-  --config configs/main_table/vggt_1b__eth3d__scannetpp__cut_grid_0_to_1_step_0.05__seed_0.json
-```
-
-It writes `docs/reports/main_table__<config>.csv` (fractions), `__chosen_cuts.csv` (the threshold of every corrector and round),
-`__rows__main.tex` and `__rows__ablation.tex` (percentages, read by the report) and `__meta.json`.
-
-The Venn diagram of the report (Figure 2) shows the share of the labeled pairs for each combination of wrong variables.
-`scripts/count_fault_patterns.py` writes these shares from the first-stage runs of the main-table config into
-`docs/reports/fault_patterns__<config>__<dataset>.csv`; `docs/reports/fault_venn__<config>.tex` reads them and is compiled
-from `docs/reports` into the PDF that the report includes:
-
-```
-.venv/bin/python scripts/count_fault_patterns.py --results-root outputs/kaggle --out-root docs/reports \
-  --config configs/main_table/vggt_1b__eth3d__scannetpp__cut_grid_0_to_1_step_0.05__seed_0.json
-cd docs/reports && pdflatex fault_venn__vggt_1b__eth3d__scannetpp__cut_grid_0_to_1_step_0.05__seed_0.tex
-```
-
-The framework figure of the report (Figure 1) is drawn in TikZ inside `final_report/final_report.tex`. Its three images (the input pair and the
-matches that the match corrector keeps) are written into `docs/reports/framework_figure__<example>__*.png` from one stored example
-of the job `eth3d_518_corrector_examples_own`:
-
-```
-.venv/bin/python scripts/make_framework_figure_images.py --out-root docs/reports \
-  --example outputs/kaggle/georeflect-eth3d-518-corrector-examples-own/out/corrector_examples/eth3d__diagnoser_trained__chosen_cut__fixed_p90__worse_p90__seed_0/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0/match__fixed__delivery_area__delivery_area__n4__f_11_12_36_37__views_0_2.npz
-```
-
 ## Stage 0: is the evidence informative?
 
 - [x] 1. Input tuples: ETH3D resampled to 518 px, pair overlap, tuples for N = 2, 4, 8; jobs `eth3d_518_prep_*`; 13 scenes, 454 photos, 3,792 tuples
