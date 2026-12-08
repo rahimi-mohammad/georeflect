@@ -23,9 +23,10 @@ tools/vision/build/
 /configs/download/
 # raw downloaded datasets
 /datasets/
-# reports, slides, the proposal and the final report stay out of the code repository
+# reports, slides, the proposal, the final report and the literature stay out of the code repository
 /docs/plans/
 /docs/reports/
 /docs/slides/
 /final_report/
 /proposal.*
+/literature/
