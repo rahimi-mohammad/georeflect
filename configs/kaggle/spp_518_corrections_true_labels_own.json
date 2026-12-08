@@ -1,0 +1,44 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "kernel_sources": [
+  "georeflect-scannetpp-518-prep-own-wave1",
+  "georeflect-scannetpp-518-prep-own-wave2",
+  "georeflect-scannetpp-518-vggt-own-shards-0-1-of-4",
+  "georeflect-scannetpp-518-vggt-own-shards-2-3-of-4"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/measure_corrections.py --config configs/corrections/vggt_1b__known_intrinsics__absolute_depth_0.05_rot_2_tdir_5_match_0.2__true_labels__match_rotation_translation_depth.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_40__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrections_shard_0 --shard 0 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/measure_corrections.py --config configs/corrections/vggt_1b__known_intrinsics__absolute_depth_0.05_rot_2_tdir_5_match_0.2__true_labels__match_rotation_translation_depth.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_40__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrections_shard_1 --shard 1 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/measure_corrections.py --config configs/corrections/vggt_1b__known_intrinsics__absolute_depth_0.05_rot_2_tdir_5_match_0.2__true_labels__match_rotation_translation_depth.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_40__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrections_shard_2 --shard 2 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/measure_corrections.py --config configs/corrections/vggt_1b__known_intrinsics__absolute_depth_0.05_rot_2_tdir_5_match_0.2__true_labels__match_rotation_translation_depth.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_40__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrections_shard_3 --shard 3 --num-shards 4"
+   }
+  ]
+ ]
+}

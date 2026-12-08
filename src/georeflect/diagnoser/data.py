@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from typing import Callable, Dict, List, Optional, Sequence, Set, Union
 
 import numpy as np
@@ -73,6 +74,22 @@ def splitter(name: str, rounds: Rounds) -> Callable[[Splitter], Splitter]:
 # New - 2026-11-12
 def n_folds(name: str, table: pd.DataFrame, params: dict) -> int:
     return SPLITTER_ROUNDS[name](table, params)
+
+
+# New - 2026-12-05: transfer to another dataset: its scenes are dealt out over the trained rounds in sorted order, so every scene
+# is scored once by a model that never saw it, and the diagnoser, the correctors and the gates of a round score the same scenes
+def deal_out_scenes(scenes: Sequence[str], folds: Sequence[int]) -> Dict[int, List[str]]:
+    folds, scenes = sorted(int(f) for f in folds), sorted(set(scenes))
+    assert folds and len(set(folds)) == len(folds), f"need distinct trained rounds; got {folds}"
+    return {f: scenes[i::len(folds)] for i, f in enumerate(folds)}
+
+
+# New - 2026-12-05
+def fold_of_dir(path: str) -> int:
+    name = os.path.basename(os.path.dirname(path))
+    assert name.startswith("fold_"), f"{path} is not inside a fold_<k> folder"
+    # folders are named fold_<k> or fold_<k>__test_<scene>
+    return int(name[len("fold_"):].split("__", 1)[0])
 
 
 # New - 2026-11-12

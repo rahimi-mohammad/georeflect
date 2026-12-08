@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from typing import List, Tuple
+from typing import List, Sequence, Tuple
 
 import numpy as np
 import torch
@@ -48,7 +48,9 @@ def vggt_K_to_centre(K: Tensor) -> Tensor:
 
 @BACKBONES.register("vggt")
 class VGGTBackbone:
-    def __init__(self, checkpoint: str, precision: str, track_iters: int, device: str):
+    # New - 2026-11-25: checkpoint_roots keeps the backbone signature uniform; VGGT-1B comes from the hub
+    def __init__(self, checkpoint: str, precision: str, track_iters: int, device: str,
+                 checkpoint_roots: Sequence[str] = ()):
         from vggt.models.vggt import VGGT
         self.checkpoint, self.precision, self.track_iters, self.device = checkpoint, precision, track_iters, device
         self.dtype = PRECISIONS[precision]

@@ -1,0 +1,22 @@
+\multicolumn{8}{l}{\textbf{Matches}} \\
+\quad Simple: keep the matches that agree with the fitted pose & 29,396 & 95\,\% & 58\,\% & 45\,\% & \textbf{16\,\%} & 71\,\% & 10\,\% \\
+\quad Trained & 29,396 & 67\,\% & 58\,\% & 27\,\% & \textbf{40\,\%} & 66\,\% & 0.9\,\% \\
+\quad Trained, with its gate & 29,396 & 67\,\% & 58\,\% & 27\,\% & \textbf{40\,\%} & 66\,\% & 0.9\,\% \\
+\multicolumn{8}{l}{\textbf{Rotation}} \\
+\quad Simple: fitted from the matches & 4,338 & 92\,\% & 2.8$^\circ$ & 7.5$^\circ$ & \textbf{18\,\%} & 25\,\% & 67\,\% \\
+\quad Simple: from the surface directions & 4,338 & 59\,\% & 2.8$^\circ$ & 2.5$^\circ$ & \textbf{30\,\%} & 41\,\% & 18\,\% \\
+\quad Untrained: the same step with equal weights & 4,338 & 95\,\% & 2.8$^\circ$ & 3.7$^\circ$ & \textbf{17\,\%} & 33\,\% & 62\,\% \\
+\quad Trained & 4,338 & 100\,\% & 2.8$^\circ$ & 1.7$^\circ$ & \textbf{57\,\%} & 77\,\% & 22\,\% \\
+\quad Trained, with its gate & 4,338 & 44\,\% & 2.8$^\circ$ & 2.4$^\circ$ & \textbf{29\,\%} & 37\,\% & 7\,\% \\
+\multicolumn{8}{l}{\textbf{Translation}} \\
+\quad Simple: fitted with the rotation held fixed & 6,058 & 91\,\% & 8.6$^\circ$ & 11.6$^\circ$ & \textbf{32\,\%} & 46\,\% & 45\,\% \\
+\quad Simple: fitted together with the rotation & 6,058 & 91\,\% & 8.6$^\circ$ & 26.9$^\circ$ & \textbf{19\,\%} & 31\,\% & 60\,\% \\
+\quad Untrained: the same step with equal weights & 6,058 & 97\,\% & 8.6$^\circ$ & 11.4$^\circ$ & \textbf{21\,\%} & 42\,\% & 55\,\% \\
+\quad Trained & 6,058 & 97\,\% & 8.6$^\circ$ & 6.4$^\circ$ & \textbf{41\,\%} & 68\,\% & 30\,\% \\
+\quad Trained, with its gate & 6,058 & 30\,\% & 8.6$^\circ$ & 7.7$^\circ$ & \textbf{22\,\%} & 27\,\% & 3\,\% \\
+\multicolumn{8}{l}{\textbf{Depth}} \\
+\quad Simple: one scale per view & 7,161 & 91\,\% & 7.4\,\% & 11.9\,\% & \textbf{7\,\%} & 18\,\% & 73\,\% \\
+\quad Trained & 7,161 & 100\,\% & 7.4\,\% & 8.3\,\% & \textbf{18\,\%} & 45\,\% & 55\,\% \\
+\quad Trained, with its gate & 7,161 & 0\,\% & 7.4\,\% & 7.4\,\% & \textbf{0\,\%} & 0\,\% & 0\,\% \\
+\quad Trained (per view) & 2,411 & 100\,\% & 7.2\,\% & 8.0\,\% & \textbf{18\,\%} & 45\,\% & 55\,\% \\
+\quad Trained, with its gate (per view) & 2,411 & 0\,\% & 7.2\,\% & 7.2\,\% & \textbf{0\,\%} & 0\,\% & 0\,\% \\

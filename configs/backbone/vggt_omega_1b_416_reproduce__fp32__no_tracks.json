@@ -1,0 +1,9 @@
+{
+  "backbone": "vggt_omega",
+  "checkpoint": "vggt_omega_1b_416_reproduce",
+  "precision": "fp32",
+  "query_sampler": "none",
+  "queries_per_view": 0,
+  "track_iters": 0,
+  "seed": 0
+}

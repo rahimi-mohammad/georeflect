@@ -1,0 +1,26 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": true,
+ "pip": [],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/extract_botanicgarden.py --config configs/extract/botanicgarden__1018_00__1018_13__rgb0_960x600__spacing_0.25m.json --raw-root /tmp/botanic_raw --out-root {OUT} --sequences 1018_00"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/extract_botanicgarden.py --config configs/extract/botanicgarden__1018_00__1018_13__rgb0_960x600__spacing_0.25m.json --raw-root /tmp/botanic_raw --out-root {OUT} --sequences 1018_13"
+   }
+  ]
+ ]
+}

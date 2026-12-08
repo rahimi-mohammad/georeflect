@@ -8,10 +8,11 @@ import os
 import torch
 
 from georeflect.data.locate import config_name, find_files
-from georeflect.diagnoser.data import CLASSES, n_folds, scene_table
+from georeflect.diagnoser.data import n_folds, scene_table
 from georeflect.diagnoser.pair_maps import MapStore
 from georeflect.diagnoser.train_maps import DiagnoserMapsConfig, join_store, prepare_maps_fold, train_maps_fold
 from georeflect.diagnoser.training import fold_dirname, load_pairs, save_checkpoint
+from georeflect.diagnoser.variants import diagnoser_of
 from georeflect.runmeta import run_metadata
 
 
@@ -47,7 +48,7 @@ def main() -> None:
         save_checkpoint(os.path.join(out, "checkpoint.pt"), model, cfg, data, fold, summary, meta)
         history.to_csv(os.path.join(out, "history.csv"), index=False)
         with open(os.path.join(out, "train_summary.json"), "w") as f:
-            json.dump({"classes": CLASSES, "scenes": data.scenes, "thresholds": data.thresholds.values(), **summary, **meta},
+            json.dump({"outputs": list(diagnoser_of(dataclasses.asdict(cfg)).outputs), "scenes": data.scenes, "thresholds": data.thresholds.values(), **summary, **meta},
                       f, indent=1)
 
 

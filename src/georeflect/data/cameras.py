@@ -75,10 +75,23 @@ def opencv_fisheye_undistort(xy_d: Tensor, extra: Tensor, max_theta: float, iter
     return torch.where(valid[..., None], xy, torch.full_like(xy, float("nan"))), valid
 
 
+# New - 2026-11-30
+def _opencv_distort(xy: Tensor, extra: Tensor) -> Tensor:
+    assert extra.shape == (4,), extra.shape
+    k1, k2, p1, p2 = extra.to(xy.dtype).unbind()
+    x, y = xy.unbind(-1)
+    r2 = x * x + y * y
+    radial = 1 + k1 * r2 + k2 * r2 * r2
+    return torch.stack([x * radial + 2 * p1 * x * y + p2 * (r2 + 2 * x * x),
+                        y * radial + p1 * (r2 + 2 * y * y) + 2 * p2 * x * y], -1)
+
+
 CAMERA_MODELS.register("PINHOLE")(CameraModel(4, _pinhole_distort))
 CAMERA_MODELS.register("THIN_PRISM_FISHEYE")(CameraModel(12, _thin_prism_fisheye_distort))
 # New - 2026-11-12
 CAMERA_MODELS.register("OPENCV_FISHEYE")(CameraModel(8, _opencv_fisheye_distort))
+# New - 2026-11-30
+CAMERA_MODELS.register("OPENCV")(CameraModel(8, _opencv_distort))
 
 
 def project_with_model(X: Tensor, model: str, params: Tensor) -> Tensor:

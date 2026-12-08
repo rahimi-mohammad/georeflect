@@ -1,0 +1,32 @@
+{
+ "account": "own",
+ "machine": "gpu_t4x2",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [],
+ "kernel_sources": [
+  "georeflect-eth3d-all-levels-omega-own",
+  "georeflect-eth3d-all-levels-omega-group-3-own",
+  "georeflect-eth3d-all-levels-tuples-own",
+  "georeflect-eth3d-all-levels-group-2b-own",
+  "georeflect-eth3d-all-levels-group-2a-own"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/train_corrector.py --configs configs/trained_correctors/vggt_omega_416__known_intrinsics__match__keep_probability_128x6__keep_0.5__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_omega_416__known_intrinsics__rotation__weighted_step_128x6__bound_5deg__injected_2_7deg__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_omega_416__known_intrinsics__translation__weighted_step_128x6__bound_15deg__injected_5_20deg__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_omega_416__known_intrinsics__depth__residual_unet_32_64_96__bound_0.15__injected_scale_0.05_0.15_field_0.05__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__2000_pairs_each__seed_0.json --inputs-roots /kaggle/input --out-root {OUT}/corrector_runs --folds 9 10 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "cmd": "scripts/train_corrector.py --configs configs/trained_correctors/vggt_omega_416__known_intrinsics__match__keep_probability_128x6__keep_0.5__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_omega_416__known_intrinsics__rotation__weighted_step_128x6__bound_5deg__injected_2_7deg__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_omega_416__known_intrinsics__translation__weighted_step_128x6__bound_15deg__injected_5_20deg__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_omega_416__known_intrinsics__depth__residual_unet_32_64_96__bound_0.15__injected_scale_0.05_0.15_field_0.05__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__2000_pairs_each__seed_0.json --inputs-roots /kaggle/input --out-root {OUT}/corrector_runs --folds 11 12 --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/eval_corrector.py --configs configs/trained_correctors/vggt_omega_416__known_intrinsics__match__keep_probability_128x6__keep_0.5__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_omega_416__known_intrinsics__rotation__weighted_step_128x6__bound_5deg__injected_2_7deg__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_omega_416__known_intrinsics__translation__weighted_step_128x6__bound_15deg__injected_5_20deg__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_omega_416__known_intrinsics__depth__residual_unet_32_64_96__bound_0.15__injected_scale_0.05_0.15_field_0.05__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__2000_pairs_each__seed_0.json --inputs-roots /kaggle/input --run-root {OUT}/corrector_runs --out-root {OUT}/corrector_eval --device cuda"
+   }
+  ]
+ ]
+}

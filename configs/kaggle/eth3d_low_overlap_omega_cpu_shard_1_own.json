@@ -1,0 +1,24 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": true,
+ "pip": [
+  "--no-deps git+https://github.com/facebookresearch/vggt-omega@48b23c8ce72c9a8fcf987f0d7f43d8e4870759f6",
+  "einops"
+ ],
+ "kernel_sources": [
+  "georeflect-eth3d-518-low-overlap-tuples-own"
+ ],
+ "dataset_sources": [
+  "georeflect-eth3d-518-scenes-and-vggt-outputs",
+  "vggt-omega-1b-416-reproduce"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_omega_1b_416_reproduce__fp32__no_tracks.json --tuples configs/tuples/eth3d_width_518__n_2__count_100__overlap_0.05_to_0.35__seed_0.json --data-roots /kaggle/input --checkpoint-roots /kaggle/input --out-root {OUT}/backbone --shard 1 --num-shards 3 --device cpu"
+   }
+  ]
+ ]
+}

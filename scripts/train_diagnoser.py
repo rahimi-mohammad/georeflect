@@ -8,9 +8,10 @@ import os
 import torch
 
 from georeflect.data.locate import config_name
-from georeflect.diagnoser.data import CLASSES, n_folds, scene_table
+from georeflect.diagnoser.data import n_folds, scene_table
 from georeflect.diagnoser.training import (DiagnoserConfig, fold_dirname, load_pairs, prepare_fold, save_checkpoint,
                                            train_fold)
+from georeflect.diagnoser.variants import diagnoser_of
 from georeflect.diagnosis_analysis import tuple_sets_name
 from georeflect.runmeta import run_metadata
 
@@ -42,8 +43,11 @@ def main() -> None:
 def train_one(cfg: DiagnoserConfig, df, fold: int, rounds: int, name: str, tuples_name: str, a) -> None:
     # 1. split by scene, label, scale
     data = prepare_fold(df, cfg, fold)
-    print(json.dumps({"diagnoser": name, "tuples": tuples_name, "fold": fold, "rounds": rounds, "device": a.device,
-                      **dataclasses.asdict(cfg), "scenes": data.scenes, "thresholds": data.thresholds.values(),
+    # New - 2026-11-19: the variant's own fields (classes, or target order and decision thresholds) and the input blocks
+    variant = diagnoser_of(dataclasses.asdict(cfg))
+    described = {**variant.checkpoint_fields(), "input_blocks": data.inputs.layout()}
+    print(json.dumps({"diagnoser_config": name, "tuples": tuples_name, "fold": fold, "rounds": rounds, "device": a.device,
+                      **dataclasses.asdict(cfg), **described, "scenes": data.scenes, "thresholds": data.thresholds.values(),
                       "pairs": {s: int(len(y)) for s, y in data.y.items()}}), flush=True)
     # 2. train with validation, 3. save
     model, history, summary = train_fold(cfg, data, fold, a.device)
@@ -52,9 +56,9 @@ def train_one(cfg: DiagnoserConfig, df, fold: int, rounds: int, name: str, tuple
     save_checkpoint(os.path.join(out, "checkpoint.pt"), model, cfg, data, fold, summary, meta)
     history.to_csv(os.path.join(out, "history.csv"), index=False)
     with open(os.path.join(out, "train_summary.json"), "w") as f:
-        json.dump({"classes": CLASSES, "scenes": data.scenes, "thresholds": data.thresholds.values(), **summary, **meta}, f, indent=1)
-    print(json.dumps({"fold": fold, "test": data.scenes["test"], **{k: summary[k] for k in ("best_epoch", "best_val_macro_f1", "epochs_run")}}),
-          flush=True)
+        json.dump({**described, "scenes": data.scenes, "thresholds": data.thresholds.values(), **summary, **meta}, f, indent=1)
+    kept = ("best_epoch", f"best_val_{variant.selection}", "epochs_run")
+    print(json.dumps({"fold": fold, "test": data.scenes["test"], **{k: summary[k] for k in kept}}), flush=True)
 
 
 if __name__ == "__main__":

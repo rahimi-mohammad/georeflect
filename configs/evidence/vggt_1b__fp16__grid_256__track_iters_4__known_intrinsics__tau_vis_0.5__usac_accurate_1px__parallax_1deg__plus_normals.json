@@ -1,0 +1,32 @@
+{
+  "backbone": "vggt_1b__fp16__grid_256__track_iters_4",
+  "intrinsics": "known",
+  "tau_vis": 0.5,
+  "min_matches": 15,
+  "reproj_inlier_px": 2.0,
+  "ransac_method": "usac_accurate",
+  "ransac_threshold_px": 1.0,
+  "ransac_confidence": 0.999,
+  "min_parallax_deg": 1.0,
+  "vis_depth_rel_tol": 0.05,
+  "reference_depth_rel_tol": 0.05,
+  "seed": 0,
+  "extra_groups": [
+    "normals"
+  ],
+  "group_params": {
+    "normals": {
+      "stride": 4,
+      "planar_rel_tol": 0.01,
+      "min_facing_cos": 0.15,
+      "lattice_points": 2000,
+      "mode_cone_deg": 10.0,
+      "refine_cone_deg": 5.0,
+      "suppress_cone_deg": 25.0,
+      "max_modes": 4,
+      "min_mode_frac": 0.05,
+      "match_max_deg": 30.0,
+      "min_fit_spread_deg": 30.0
+    }
+  }
+}

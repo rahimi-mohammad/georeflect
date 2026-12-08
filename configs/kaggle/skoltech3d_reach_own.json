@@ -1,0 +1,14 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": true,
+ "pip": [],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/inspect_remote_zip.py --out {OUT}/skoltech3d_reach.json --urls https://storage.yandexcloud.net/skoltech3d/dataset.all.calibration.zip https://storage.yandexcloud.net/skoltech3d/addons.all.proj_depth.stl.clean_rec@tis_right.undist.zip https://storage.yandexcloud.net/skoltech3d/dataset.dragon.tis_right.rgb.undistorted.zip https://skoltech3d.appliedai.tech/data/dataset.all.calibration.zip"
+   }
+  ]
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-eth3d-518-scenes-and-vggt-outputs"
+ ],
+ "kernel_sources": [
+  "georeflect-eth3d-518-corrector-inputs-own",
+  "georeflect-eth3d-518-correctors-seed-0-own"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence_on_kept_matches.py --config configs/kept_match_evidence/vggt_1b__known_intrinsics__plus_shape_pnp__matches_kept_by_match_corrector__keep_probability_128x6__keep_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --inputs-roots /kaggle/input --run-roots /kaggle/input --out-root {OUT}/kept_match_evidence_shard_0 --shard 0 --num-shards 4 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence_on_kept_matches.py --config configs/kept_match_evidence/vggt_1b__known_intrinsics__plus_shape_pnp__matches_kept_by_match_corrector__keep_probability_128x6__keep_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --inputs-roots /kaggle/input --run-roots /kaggle/input --out-root {OUT}/kept_match_evidence_shard_1 --shard 1 --num-shards 4 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence_on_kept_matches.py --config configs/kept_match_evidence/vggt_1b__known_intrinsics__plus_shape_pnp__matches_kept_by_match_corrector__keep_probability_128x6__keep_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --inputs-roots /kaggle/input --run-roots /kaggle/input --out-root {OUT}/kept_match_evidence_shard_2 --shard 2 --num-shards 4 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence_on_kept_matches.py --config configs/kept_match_evidence/vggt_1b__known_intrinsics__plus_shape_pnp__matches_kept_by_match_corrector__keep_probability_128x6__keep_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --inputs-roots /kaggle/input --run-roots /kaggle/input --out-root {OUT}/kept_match_evidence_shard_3 --shard 3 --num-shards 4 --device cpu"
+   }
+  ]
+ ]
+}

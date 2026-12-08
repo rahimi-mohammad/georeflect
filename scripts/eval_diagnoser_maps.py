@@ -10,10 +10,10 @@ import numpy as np
 import torch
 
 from georeflect.data.locate import config_name, find_files
-from georeflect.diagnoser.data import LABELERS, UNLABELED, n_folds, scene_table
+from georeflect.diagnoser.data import n_folds, scene_table
 from georeflect.diagnoser.pair_maps import MapStore
 from georeflect.diagnoser.train_maps import DiagnoserMapsConfig, join_store, predict_logits
-from georeflect.diagnoser.training import fold_record, load_checkpoint, load_pairs, row_keys, write_eval
+from georeflect.diagnoser.training import checkpoint_diagnoser, fold_record, load_checkpoint, load_pairs, row_keys, write_eval
 from georeflect.diagnosis_analysis import require_columns
 from georeflect.runmeta import run_metadata
 
@@ -46,17 +46,19 @@ def main() -> None:
     for path in checkpoints:
         # each fold on its own held-out scenes, with the labels and scaling stored in its checkpoint
         model, transform, th, ck = load_checkpoint(path, a.device)
+        # New - 2026-12-05: targets and probabilities from the checkpoint's diagnoser variant
+        variant = checkpoint_diagnoser(ck)
         part = d[d.scene.isin(ck["scenes"][a.split])]
-        labels = LABELERS[ck["config"]["labeler"]](part, th)
-        part, y = part[labels != UNLABELED], labels[labels != UNLABELED]
+        y, keep = variant.targets(part, th)
+        part = part[keep]
         scalars = transform(part[require_columns(part, transform.features, "the checkpoint's scalar scaling")]
                             .to_numpy(float)).to(a.device)
         idx = torch.from_numpy(part.pair_index.to_numpy(np.int64))
-        prob = torch.softmax(predict_logits(model, store, idx, scalars, cfg.consistency_clamp, cfg.batch_size), 1).cpu().numpy()
+        prob = variant.probabilities(predict_logits(model, store, idx, scalars, cfg.consistency_clamp, cfg.batch_size)).cpu().numpy()
         out, fold, history = fold_record(ck, path, a.split, row_keys(part), y, prob)
         preds.append(out), folds.append(fold), histories.append(history)
     out_dir = os.path.join(a.out_root, name, tuples_name, a.split)
-    write_eval(out_dir, name, preds, folds, histories)
+    write_eval(out_dir, name, preds, folds, histories, variant)
     with open(os.path.join(out_dir, "meta.json"), "w") as f:
         json.dump(run_metadata(a.config, {**dataclasses.asdict(cfg), "tuples": tuples_name, "split": a.split,
                                           "checkpoints": len(checkpoints)}, cfg.seed), f, indent=1)

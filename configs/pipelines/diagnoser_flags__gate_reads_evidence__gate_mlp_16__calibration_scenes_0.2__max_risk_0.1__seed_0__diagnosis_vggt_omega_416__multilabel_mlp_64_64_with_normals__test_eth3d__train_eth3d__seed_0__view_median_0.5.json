@@ -1,0 +1,10 @@
+{
+  "gate": "mlp_16__calibration_scenes_0.2__max_risk_0.1__seed_0",
+  "switch": "diagnoser_flags",
+  "gate_inputs": "evidence",
+  "diagnosis": {
+    "diagnoser": "vggt_omega_416__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_0",
+    "view_reduction": "median",
+    "view_flag_at": 0.5
+  }
+}

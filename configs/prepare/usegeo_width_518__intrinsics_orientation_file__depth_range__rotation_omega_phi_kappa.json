@@ -1,0 +1,10 @@
+{
+  "dataset": "usegeo",
+  "scenes": ["dataset_1", "dataset_2", "dataset_3"],
+  "url_template": "",
+  "archive_subdirs": {},
+  "image_width": 518,
+  "size_multiple": 14,
+  "footprint": {"depth_min_valid_frac": 0.02, "depth_max_rel_spread": 0.05, "rows_per_chunk": 32},
+  "dataset_params": {"intrinsics": "orientation_file", "depth_kind": "range", "rotation": "omega_phi_kappa"}
+}

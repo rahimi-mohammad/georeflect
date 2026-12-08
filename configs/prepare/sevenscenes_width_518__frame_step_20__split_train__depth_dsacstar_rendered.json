@@ -1,0 +1,26 @@
+{
+ "dataset": "sevenscenes",
+ "scenes": [
+  "chess",
+  "fire",
+  "heads",
+  "office",
+  "pumpkin",
+  "redkitchen",
+  "stairs"
+ ],
+ "url_template": "https://download.microsoft.com/download/2/8/5/28564B23-0828-408F-8631-23B1EFF1DAC8/{scene}.zip",
+ "archive_subdirs": {},
+ "image_width": 518,
+ "size_multiple": 14,
+ "footprint": {
+  "depth_min_valid_frac": 0.02,
+  "depth_max_rel_spread": 0.05,
+  "rows_per_chunk": 32
+ },
+ "dataset_params": {
+  "frame_step": 20,
+  "split": "train",
+  "depth": "dsacstar_rendered"
+ }
+}

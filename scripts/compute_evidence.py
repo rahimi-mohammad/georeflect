@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from georeflect.backbones.base import BackboneConfig, queries_for_views
+from georeflect.backbones.compose import backbone_config
 from georeflect.backbones.store import load_group
 from georeflect.data.locate import config_name, find_files, load_manifest, scene_paths
 from georeflect.data.scene import PreparedScene
@@ -91,7 +92,8 @@ def main() -> None:
     a = p.parse_args()
     assert 0 <= a.shard < a.num_shards, (a.shard, a.num_shards)
     cfg = EvidenceConfig.from_json(a.config)
-    bcfg = BackboneConfig.from_json(os.path.join(REPO, "configs", "backbone", f"{cfg.backbone}.json"))
+    # New - 2026-11-26: also resolves a tracks-of output such as VGGT-Omega geometry with VGGT-1B tracks
+    bcfg = backbone_config(REPO, cfg.backbone)
     tcfg = TuplesConfig.from_json(a.tuples)
     name, tuples_name = config_name(a.config), config_name(a.tuples)
     print(json.dumps({"evidence": name, "source": a.source, "tuples": tuples_name, "shard": a.shard, "num_shards": a.num_shards,

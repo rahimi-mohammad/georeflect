@@ -1,0 +1,101 @@
+\documentclass[10pt,border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.18}
+\usepackage{csvsimple}
+\usepackage{xfp}
+
+% New - 2026-11-20: every number is read from the three tables next to this file (see cansu_evidence__scannetpp__meta.json)
+\pgfplotstableread[col sep=comma]{cansu_evidence__scannetpp__natural_samples.csv}\samples
+\newcommand{\loadtables}{%
+  \csvreader{cansu_evidence__scannetpp__natural_quantiles.csv}%
+    {feature=\cF,class=\cC,position=\cX,groups=\cN,p5=\cPa,p25=\cPb,p50=\cPc,p75=\cPd,p95=\cPe,median=\cM}{%
+    \expandafter\xdef\csname q@\cF @\cC @p5\endcsname{\cPa}%
+    \expandafter\xdef\csname q@\cF @\cC @p25\endcsname{\cPb}%
+    \expandafter\xdef\csname q@\cF @\cC @p50\endcsname{\cPc}%
+    \expandafter\xdef\csname q@\cF @\cC @p75\endcsname{\cPd}%
+    \expandafter\xdef\csname q@\cF @\cC @p95\endcsname{\cPe}%
+    \expandafter\xdef\csname q@\cF @\cC @median\endcsname{\cM}%
+    \expandafter\xdef\csname q@\cF @\cC @position\endcsname{\cX}%
+    \expandafter\xdef\csname n@\cC\endcsname{\cN}}%
+  \csvreader{cansu_evidence__scannetpp__natural_panels.csv}{feature=\cF,ymin=\cLo,ymax=\cHi}{%
+    \expandafter\xdef\csname lo@\cF\endcsname{\cLo}\expandafter\xdef\csname hi@\cF\endcsname{\cHi}}}
+\newcommand{\q}[3]{\csname q@#1@#2@#3\endcsname}
+\newcommand{\lo}[1]{\csname lo@#1\endcsname}
+\newcommand{\hi}[1]{\csname hi@#1\endcsname}
+\newcommand{\groupsof}[1]{\pgfmathprintnumber[fixed,precision=0]{\csname n@#1\endcsname}}
+\newcommand{\allgroups}{\pgfmathprintnumber[fixed,precision=0]{\the\numexpr\csname n@neither\endcsname+\csname n@rotation\endcsname+\csname n@translation\endcsname+\csname n@both\endcsname\relax}}
+
+\definecolor{cneither}{RGB}{110,110,110}
+\definecolor{crotation}{RGB}{213,94,0}
+\definecolor{ctranslation}{RGB}{0,158,115}
+\definecolor{cboth}{RGB}{0,114,178}
+\newcommand{\halfbox}{0.3}
+
+% 1. a random sample of groups of one class, 2. its box: quartiles, median, whiskers at the 5th and 95th percentile
+\newcommand{\group}[3]{% feature, class, decimals of the median
+  \addplot[only marks,mark=*,mark size=0.7pt,c#2,opacity=0.4,forget plot] table[x=x#1#2,y=y#1#2] {\samples};
+  \draw[c#2,line width=0.9pt] (axis cs:\q{#1}{#2}{position},\q{#1}{#2}{p5}) -- (axis cs:\q{#1}{#2}{position},\q{#1}{#2}{p25})
+                              (axis cs:\q{#1}{#2}{position},\q{#1}{#2}{p75}) -- (axis cs:\q{#1}{#2}{position},\q{#1}{#2}{p95});
+  \draw[c#2,line width=0.9pt,fill=c#2,fill opacity=0.18] (axis cs:\fpeval{\q{#1}{#2}{position}-\halfbox},\q{#1}{#2}{p25})
+                              rectangle (axis cs:\fpeval{\q{#1}{#2}{position}+\halfbox},\q{#1}{#2}{p75});
+  \draw[c#2,line width=2.5pt] (axis cs:\fpeval{\q{#1}{#2}{position}-\halfbox},\q{#1}{#2}{p50}) -- (axis cs:\fpeval{\q{#1}{#2}{position}+\halfbox},\q{#1}{#2}{p50});
+  \node[font=\footnotesize,anchor=south,inner sep=2pt] at (axis cs:\q{#1}{#2}{position},\q{#1}{#2}{p95})
+    {\edef\medianvalue{\q{#1}{#2}{median}}\pgfmathprintnumber[fixed,fixed zerofill,precision=#3]{\medianvalue}};}
+\newcommand{\panel}[2]{\group{#1}{neither}{#2}\group{#1}{rotation}{#2}\group{#1}{translation}{#2}\group{#1}{both}{#2}}
+\newcommand{\cutoff}[1]{\draw[black!65,dashed,line width=1pt] (axis cs:0.4,#1) -- (axis cs:4.6,#1);}
+\pgfplotsset{yrange/.style={/pgfplots/ymin=\lo{#1},/pgfplots/ymax=\hi{#1}}}
+
+\begin{document}%
+\setbox0\hbox{\loadtables}%
+\begin{tikzpicture}
+\begin{groupplot}[
+    group style={group size=4 by 2,horizontal sep=1.5cm,vertical sep=2.0cm},
+    width=6.1cm,height=6.2cm,
+    xmin=0.4,xmax=4.6,xtick={1,2,3,4},xticklabels={none,R,t,R+t},
+    grid=major,grid style={dashed,opacity=0.5},
+    tick label style={font=\footnotesize},title style={font=\small,align=center},
+    log ticks with fixed point]
+  \nextgroupplot[ymode=log,yrange=rotgap,title={Rotation gap\\(deg) uses $R$, $M$},
+                 legend to name=statelegend,legend columns=2,
+                 legend style={draw=none,font=\small,/tikz/every even column/.append style={column sep=0.6cm}},legend cell align=left]
+    \addlegendimage{area legend,draw=cneither,fill=cneither,fill opacity=0.18}
+    \addlegendentry{none: rotation and translation correct (\groupsof{neither} groups)}
+    \addlegendimage{area legend,draw=crotation,fill=crotation,fill opacity=0.18}
+    \addlegendentry{R: only rotation wrong (\groupsof{rotation} groups)}
+    \addlegendimage{area legend,draw=ctranslation,fill=ctranslation,fill opacity=0.18}
+    \addlegendentry{t: only translation wrong (\groupsof{translation} groups)}
+    \addlegendimage{area legend,draw=cboth,fill=cboth,fill opacity=0.18}
+    \addlegendentry{R+t: both wrong (\groupsof{both} groups)}
+    \addlegendimage{black!65,dashed,line width=1pt}
+    \addlegendentry{cutoff that defines ``wrong'': $2^\circ$ rotation, $5^\circ$ translation}
+    \panel{rotgap}{1}\cutoff{2}
+  \nextgroupplot[ymode=log,yrange=transgap,title={Translation gap\\(deg) uses $R$, $t$, $M$}]
+    \panel{transgap}{1}\cutoff{5}
+  \nextgroupplot[ymode=log,yrange=reproj,title={Reprojection error\\(px) uses $D$, $R$, $t$, $M$}]
+    \panel{reproj}{1}
+  \nextgroupplot[ymode=log,yrange=epi,title={Epipolar error against the VGGT pose\\(px) uses $R$, $t$, $M$}]
+    \panel{epi}{1}
+  \nextgroupplot[ymode=log,yrange=depthratio,title={Depth disagreement at the matches\\(log ratio) uses $D$, $R$, $t$, $M$}]
+    \panel{depthratio}{3}
+  \nextgroupplot[yrange=inlier,title={Inlier share of the matches\\(share) uses $M$}]
+    \panel{inlier}{2}
+  \nextgroupplot[ymode=log,yrange=parallax,title={Parallax angle\\(deg) uses $R$, $M$}]
+    \panel{parallax}{0}
+  \nextgroupplot[ymode=log,yrange=depthconf,title={Depth confidence of VGGT\\(score) given by VGGT itself}]
+    \panel{depthconf}{1}
+\end{groupplot}
+\coordinate (middle) at ($(group c1r2.south west)!0.5!(group c4r2.south east)$);
+\node[anchor=south,font=\large\bfseries\boldmath] at ($(group c1r1.north west)!0.5!(group c4r1.north east)+(0,1.35cm)$)
+  {ScanNet++, teammate's evidence features on the VGGT output as it is: the \allgroups{} groups by their true pose state};
+\node[anchor=north] at ($(middle)+(0,-0.75cm)$) {\pgfplotslegendfromname{statelegend}};
+\node[anchor=north,font=\small,align=center] at ($(middle)+(0,-2.6cm)$)
+  {No fault is injected here. ``Wrong'' is measured against the ScanNet++ poses: the median error over the three pairs of the group is over the cutoff.\\
+   $D$ = depth, $R$ = rotation, $t$ = translation, $M$ = matches. The four groups are the same in every panel; the state of the depth and of the matches is not known for these groups.\\
+   Box: the middle half of the groups. Thick line and number: the median. Whiskers: 5th to 95th percentile. Dots: up to 150 random groups of each class.};
+\end{tikzpicture}%
+\end{document}

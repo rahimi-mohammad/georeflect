@@ -21,9 +21,19 @@ MACHINES = {
     "gpu_t4x2": {"enable_gpu": True, "machine_shape": "NvidiaTeslaT4"},
 }
 BUNDLE_GLOBS = ["src/georeflect/**/*.py", "scripts/*.py", "tests/*.py", "configs/prepare/*.json", "configs/tuples/*.json",
-                "configs/backbone/*.json", "configs/errors/*.json", "configs/evidence/*.json", "configs/pointmap/*.json",
-                "configs/analysis/*.json", "configs/diagnoser/*.json", "configs/pair_maps/*.json",
-                "configs/diagnoser_maps/*.json", "configs/diagnoser_trees/*.json", "tools/kaggle/kernel_entry.py"]
+                "configs/backbone/*.json", "configs/errors/*.json", "configs/evidence/*.json", "configs/corrections/*.json",
+                "configs/pointmap/*.json", "configs/analysis/*.json", "configs/diagnoser/*.json", "configs/pair_maps/*.json",
+                "configs/diagnoser_maps/*.json", "configs/diagnoser_trees/*.json", "configs/report/*.json",
+                # New - 2026-11-21
+                "configs/corrector_inputs/*.json", "configs/trained_correctors/*.json", "configs/gates/*.json",
+                "configs/pipelines/*.json", "configs/corrector_examples/*.json",
+                # New - 2026-11-22
+                "configs/kept_match_evidence/*.json",
+                # New - 2026-11-25
+                "configs/tracks_of/*.json",
+                # New - 2026-11-30
+                "configs/extract/*.json",
+                "tools/kaggle/kernel_entry.py"]
 
 BOOTSTRAP = '''import base64, json, os, sys, zlib
 CODE = "/tmp/georeflect_code"

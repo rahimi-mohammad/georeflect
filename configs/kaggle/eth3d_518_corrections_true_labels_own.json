@@ -1,0 +1,47 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-eth3d-518-scenes-and-vggt-outputs"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/measure_corrections.py --config configs/corrections/vggt_1b__known_intrinsics__absolute_depth_0.05_rot_2_tdir_5_match_0.2__true_labels__match_rotation_translation_depth.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrections_shard_0 --shard 0 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/measure_corrections.py --config configs/corrections/vggt_1b__known_intrinsics__absolute_depth_0.05_rot_2_tdir_5_match_0.2__true_labels__match_rotation_translation_depth.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrections_shard_1 --shard 1 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/measure_corrections.py --config configs/corrections/vggt_1b__known_intrinsics__absolute_depth_0.05_rot_2_tdir_5_match_0.2__true_labels__match_rotation_translation_depth.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrections_shard_2 --shard 2 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/measure_corrections.py --config configs/corrections/vggt_1b__known_intrinsics__absolute_depth_0.05_rot_2_tdir_5_match_0.2__true_labels__match_rotation_translation_depth.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrections_shard_3 --shard 3 --num-shards 4"
+   }
+  ]
+ ]
+}

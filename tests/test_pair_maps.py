@@ -135,3 +135,25 @@ def test_training_finds_a_depth_fault_from_the_maps_alone(tmp_path):
     m = classification_metrics(data.y["test"].numpy(), logits.argmax(1).numpy())
     assert m["balanced_accuracy"] > 0.8, m
     assert math.isfinite(summary["best_val_macro_f1"])
+
+
+# New - 2026-12-05: the map CNN with one flag per fault (multilabel variant) trains and keeps its best fault macro-F1 epoch
+def test_map_cnn_trains_on_fault_flags(tmp_path):
+    files, table = _write_scenes(tmp_path, ["s0", "s1", "s2", "s3"], 8)
+    store = MapStore(files, "cpu")
+    d = join_store(store, table)
+    cfg = DiagnoserMapsConfig(
+        errors="e", evidence="r", pair_maps="m", scalar_features="evidence", feature_transform="signed_log1p",
+        labeler="fault_flags",
+        thresholds={"kind": "absolute", "depth_abs_rel": 0.05, "rotation_deg": 2.0, "translation_direction_deg": 5.0,
+                    "match_outlier_frac": 0.5},
+        model="pair_cnn", model_params={"channels": [8, 16], "embed": 16, "head_hidden": 16, "dropout": 0.0},
+        consistency_clamp=1.0, hflip=True, splitter="leave_one_scene_out", splitter_params={"n_val_scenes": 1},
+        class_weighting="none", optimizer_params={"lr": 0.003, "weight_decay": 0.0}, batch_size=16,
+        max_epochs=10, patience=10, seed=0, diagnoser="multilabel_mlp",
+        diagnoser_params={"decision_thresholds": {"match": 0.5, "depth": 0.5, "translation": 0.5, "rotation": 0.5}})
+    data = prepare_maps_fold(d, cfg, 0, "cpu")
+    assert data.y["train"].shape[1] == 4 and data.y["train"].dtype == torch.float32
+    model, history, summary = train_maps_fold(store, cfg, data, 0, "cpu")
+    assert "val_fault_macro_f1" in history.columns and history.train_loss.iloc[-1] < history.train_loss.iloc[0]
+    assert math.isfinite(summary["best_val_fault_macro_f1"]) and model.n_classes == 4

@@ -1,0 +1,363 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,array,caption,amsmath,graphicx}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\makeatletter\newcommand{\rowsfrom}[1]{\@@input #1 }\makeatother
+% New - 2026-12-04: table rows are written by outputs/scripts/overlap_levels_latex.py from outputs/reports/overlap_levels_tables
+
+\title{How image overlap changes the errors of VGGT-1B and VGGT-$\Omega$ on five datasets, and what GeoReflect corrects on ETH3D}
+\author{GeoReflect}
+\date{5 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Numerical results}
+
+\subsection{Experimental setup}
+
+A feed-forward reconstruction model receives several images of a scene and returns a depth map and a camera pose for every
+image. A depth map gives the distance from the camera to the visible surface at every pixel, and a camera pose gives the
+position and the orientation of the camera. This report compares two such models on pairs of images: VGGT-1B and VGGT-$\Omega$
+(the checkpoint \texttt{vggt\_omega\_1b\_416\_reproduce}). Both models run in half precision (16-bit floating point) on images
+that are 518 pixels wide. VGGT-1B also returns matches, which are pairs of pixels in the two images that show the same surface
+point. VGGT-$\Omega$ returns no matches, so the matches of VGGT-1B are used for both models.
+
+The overlap of two images is computed from the reference depth and the reference poses of the dataset. Every second pixel of
+the first image that has a reference depth is moved into the second image. The pixel counts as seen when it lands inside the
+second image and its depth differs from the reference depth of the second image by at most 5\,\%. The share of seen pixels is
+computed in both directions, and the overlap of the pair is the smaller of the two shares. The baseline ratio of a pair is
+the distance between the two camera centres divided by the mean of the median reference depths of the two images; a small
+baseline ratio means that the two cameras stand close together compared with their distance to the scene. The pairs are grouped into five
+overlap levels: 5--15\,\%, 15--35\,\%, 40--60\,\%, 65--85\,\% and 85--100\,\%. For every dataset, 300 pairs are drawn at random
+from each level with the random seed 0. The pairs of a level are spread evenly over the scenes of the dataset. A scene with too
+few pairs gives all of them, and the missing pairs come from the other scenes. A level with fewer than 300 pairs in the whole
+dataset contributes all of its pairs.
+
+Table~\ref{tab:datasets} lists the five datasets. ETH3D contains 13 indoor and outdoor scenes photographed with a
+high-resolution camera, and its reference depth comes from a laser scanner. ScanNet++ contains 50 indoor scenes with 60
+photographs each, and its reference depth comes from a laser-scanned mesh; ScanNet++ is part of the training data of
+VGGT-$\Omega$. UseGeo contains three sets of images that a drone took while looking straight down, and its reference depth comes
+from a laser sensor on the drone. Skoltech3D contains 107 scenes, each of which shows one object on a dark background; a robot arm
+moved the camera to 100 positions in front of the object, and only the room lighting is used here. Its reference depth comes
+from a structured-light scanner and covers the object only. TUM RGB-D contributes 12 video sequences of static scenes
+from its third recording setup; one frame is kept every 0.25 seconds, the poses come from a motion-capture system, and the
+reference depth comes from the depth camera that recorded the video.
+
+The reference agreement in Table~\ref{tab:datasets} measures how well the reference depth and the reference poses fit together.
+For eight random pairs per scene with an overlap of at least 30\,\%, the reference depth of one image is moved into the other image
+with the reference poses, and the result is compared with the reference depth of the other image.
+
+\begin{table}[ht]
+\centering
+\caption{The five datasets and the agreement of their references. The agreement columns compare the reference depth of one
+image, moved into a second image with the reference poses, with the reference depth of the second image. The median difference
+and the shares are in percent.}
+\label{tab:datasets}
+\small
+\begin{tabular}{l r r r r r}
+\toprule
+Dataset & Scenes & Checked pairs & Median difference (\%) & Within 1\,\% (\%) & Within 5\,\% (\%) \\
+\midrule
+\rowsfrom{overlap_levels__rows__reference.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+For every pair, four errors are measured against the reference. The rotation error is the angle of the rotation that turns
+the predicted relative rotation of the two cameras into the reference relative rotation. The translation error is the angle
+between the predicted and the reference direction in which the camera moved from the first to the second image; the length of
+the movement is not used, because the models predict it only up to an unknown scale. The depth error of an image is the mean
+relative difference between the predicted and the reference depth. Before it is computed, the predicted depths of both images
+are multiplied by one common factor, the median ratio of the reference depth to the predicted depth. The depth error of the
+pair is the larger of the errors of its two images. The match error is the share of matches whose position in either image
+lies more than 4 pixels from the position that the reference gives. A pair has a fault in one of these four quantities when its
+error is above the cutoff: $2^\circ$ for rotation, $5^\circ$ for translation, 5\,\% for depth and 20\,\% for matches.
+
+The correctors of GeoReflect change the rotation by at most $5^\circ$, the translation direction by at most $15^\circ$ and the
+depth by a factor of at most $e^{0.15}\approx 1.16$. A fault is called correctable when its error is at most $7^\circ$ for
+rotation, $20^\circ$ for translation and 20\,\% for depth. The evidence of GeoReflect consists of checks that use only the output
+of the model and never the reference. Three checks are reported here. The rotation check is the angle between the predicted
+relative rotation and the relative rotation that the matches alone give. The translation check is the same angle for the
+direction of the camera movement. The depth check is the median disagreement between the depth maps of the two images after
+one of them is moved into the other image with the predicted pose. The area under the receiver operating characteristic curve
+(AUROC) of a check is the probability that a randomly chosen pair with a fault has a larger check value than a randomly chosen
+pair without the fault. An AUROC of 50\,\% means that the check does not separate the two groups, and an AUROC of 100\,\% means
+that it separates them perfectly. The AUROC is reported only when at least five pairs of a level have the fault and at least
+five do not.
+
+% New - 2026-12-05: setup of Step 2, the retraining on every ETH3D pair of the five levels
+The last part of the study retrains GeoReflect on the output of VGGT-$\Omega$ for ETH3D. It uses every ETH3D pair at the five
+overlap levels, 4,344 pairs in all, and the settings of an earlier retraining of GeoReflect on VGGT-$\Omega$, which used 45,392
+pairs from groups of two, four and eight images sampled with an overlap of at least 20\,\%. The diagnoser of GeoReflect is a small neural network that reads the checks and returns, for
+every pair, the probability that each of the four quantities has a fault. The diagnoser flags a quantity of a pair when this
+probability is above 0.5. Each quantity has its own corrector. Every scene is held out once, which gives 13 rounds. In each
+round, the diagnoser and the correctors are trained on ten of the other twelve scenes, two scenes decide when the training
+stops, and the held-out scene is used for testing. In the first stage, each corrector is trained on the pairs whose quantity has
+a fault according to the reference, together with as many pairs whose quantity was changed on purpose by an amount between the
+fault cutoff and the limit of correctable errors. In the second stage, each corrector starts from its first-stage weights and
+is trained on the pairs that the diagnoser flags, with the probabilities of the diagnoser as an additional input. A gate is a
+small neural network that scores each correction. A correction is kept only when its score reaches a threshold, which is chosen
+on a fifth of the other scenes so that at most 10\,\% of the kept corrections increase the error. A pair is called fault-free
+when none of its four quantities has a fault.
+
+\subsection{Faults at each overlap level}
+
+Figure~\ref{fig:faults} shows the share of pairs with a rotation, translation or depth fault at every overlap level, and
+Table~\ref{tab:faults} lists the same shares together with the share of pairs with a match fault. Both models use the matches of
+VGGT-1B, so the match faults are the same for both models.
+
+On ETH3D, ScanNet++ and UseGeo, rotation faults and depth faults become more frequent as the overlap falls. On ETH3D, the share
+of pairs with a rotation fault of VGGT-1B grows from 9\,\% at 40--60\,\% overlap to 42\,\% at 5--15\,\% overlap, and the share
+with a depth fault grows from 18\,\% to 58\,\%. VGGT-$\Omega$ shows the same rise from a lower start: from 2\,\% to 22\,\% for
+rotation and from 7\,\% to 29\,\% for depth. On ScanNet++, the rotation faults of VGGT-1B grow from 9\,\% to 35\,\% and its depth
+faults from 28\,\% to 51\,\% over the same levels; for VGGT-$\Omega$ the rotation faults grow from 6\,\% to 26\,\% and the depth
+faults from 27\,\% to 51\,\%. UseGeo shows the steepest rise in rotation faults, from 10\,\% to 87\,\% for VGGT-1B and from
+4\,\% to 69\,\% for VGGT-$\Omega$. On UseGeo, the two cameras of a pair below 60\,\% overlap are rotated against each other by
+about $90^\circ$ at the median, whereas those of a pair above 65\,\% overlap are rotated by about $2^\circ$. The match faults rise in the same way on all three datasets, from 14 to 22\,\% of the pairs at 85--100\,\%
+overlap to 85 to 98\,\% of the pairs at 5--15\,\% overlap.
+
+TUM RGB-D shows the same rise. VGGT-1B has a rotation fault in 27\,\% of the TUM RGB-D pairs at 40--60\,\% overlap and in
+81\,\% at 5--15\,\% overlap; VGGT-$\Omega$ has one in 9\,\% and in 45\,\% of them. Every TUM RGB-D pair at 5--15\,\% overlap has
+a match fault. The depth faults of VGGT-$\Omega$ on TUM RGB-D stay between 20 and 22\,\% at every level above 40\,\% overlap.
+The TUM RGB-D reference is less exact than the others: its depth and its poses disagree by 1.02\,\% at the median, against at
+most 0.11\,\% on the other datasets (Table~\ref{tab:datasets}). Part of these depth faults may therefore come from the reference.
+
+Skoltech3D has no pairs below 54\,\% overlap, so its 40--60\,\% level holds only pairs between 54 and 60\,\% overlap. Because
+the camera moves around a small object, the two cameras of a Skoltech3D pair at the two lower levels are rotated against each
+other by 43 to $46^\circ$ at the median and still see most of the object. VGGT-$\Omega$ has almost no faults on Skoltech3D:
+rotation faults in 1 to 9\,\% of the pairs and translation and depth faults in at most 1\,\%. VGGT-1B has rotation faults in
+12 to 31\,\% and depth faults in 1 to 16\,\% of the pairs. On Skoltech3D, the faults of neither model fall as the overlap rises,
+and both models have the most rotation faults at 65--85\,\% overlap. The reference depth of Skoltech3D covers only the object,
+so a pair has only 13 to 24 matches with a reference position at the median, and its share of match faults rests on few
+matches.
+
+Translation faults follow a different pattern. They are frequent at the lowest level, rarest at a medium level and frequent
+again at the highest levels. On ScanNet++, for example, VGGT-1B has a translation fault in 21\,\% of the pairs at 5--15\,\%
+overlap, in 15\,\% at 15--35\,\% and at 40--60\,\% overlap and in 52\,\% at 85--100\,\% overlap. At the highest levels the baseline ratio is small,
+0.04 at 85--100\,\% overlap on ScanNet++. When the two cameras stand this close together, a small error in the predicted camera
+positions turns the direction of the movement by a large angle. The translation faults at high overlap therefore come from the
+short baselines and not from a lack of overlap.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{overlap_levels__faults_by_level.pdf}
+\caption{Share of the pairs with a rotation fault (left), a translation fault (middle) and a depth fault (right) at each overlap
+level, for VGGT-1B (top) and VGGT-$\Omega$ (bottom). Every point is placed at the centre of its overlap level, and both axes are
+in percent. Skoltech3D has no pairs below 54\,\% overlap.}
+\label{fig:faults}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Share of the pairs with a fault at each overlap level, in percent. The baseline ratio is the median over the pairs of
+the level and has no unit. The match faults are the same for both models because both use the matches of VGGT-1B. The rows
+labelled ``all levels'' pool the pairs of every level.}
+\label{tab:faults}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r r r r}
+\toprule
+ & & & \multicolumn{3}{c}{VGGT-1B faults (\%)} & \multicolumn{3}{c}{VGGT-$\Omega$ faults (\%)} & \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Overlap (\%) & Pairs & \shortstack[r]{Baseline\\ratio} & Rotation & Translation & Depth & Rotation & Translation & Depth & \shortstack[r]{Match\\faults (\%)} \\
+\midrule
+\rowsfrom{overlap_levels__rows__faults.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+VGGT-$\Omega$ has fewer faults than VGGT-1B at nearly every level, but the difference between the models shrinks as the overlap
+falls. Table~\ref{tab:omega} gives the share of pairs with at least one rotation, translation or depth fault. At 40--60\,\%
+overlap, VGGT-$\Omega$ has such a fault in 15\,\% of the ETH3D pairs, 14\,\% of the UseGeo pairs and 27\,\% of the TUM RGB-D
+pairs, about half as often as VGGT-1B with 30\,\%, 31\,\% and 57\,\%. At 5--15\,\% overlap, VGGT-$\Omega$ still has a fault in
+51\,\%, 73\,\% and 57\,\% of these pairs, against 71\,\%, 92\,\% and 91\,\% for VGGT-1B. On ScanNet++, VGGT-$\Omega$ has about as many depth faults as VGGT-1B at
+every level, although ScanNet++ is part of its training data.
+
+The overlap levels differ in more than the overlap. Pairs with less overlap also have larger baselines and larger relative
+rotations, and the mix of scenes changes from level to level, because each scene holds a different number of pairs at each level.
+On ETH3D, for example, all 33 rotation faults of VGGT-$\Omega$ at 65--85\,\% overlap come from the two relief scenes, which show
+a carved relief on a nearly flat indoor wall and contribute 86 of the 300 pairs at that level. In these two scenes, the share of
+pairs with a rotation fault of VGGT-$\Omega$ grows from 8\,\% at 40--60\,\% overlap to 38\,\% at 65--85\,\% overlap. A likely
+cause is that, for a nearly flat scene seen by two close cameras, a small sideways movement and a small rotation change the image
+in almost the same way. The rise in rotation faults from 40--60\,\% to 65--85\,\% overlap on ETH3D therefore comes from these two
+scenes and not from the overlap itself.
+
+\subsection{Faults that the correctors can reach and that the evidence detects}
+
+Table~\ref{tab:omega} describes the faults of VGGT-$\Omega$, the stronger of the two models. The share of faulty pairs whose
+error lies within the reach of the correctors stays high at every level. At 5--15\,\% overlap on ETH3D, ScanNet++ and UseGeo,
+79 to 97\,\% of the rotation faults, 82 to 84\,\% of the translation faults and 94 to 100\,\% of the depth faults are
+correctable. On these three datasets, most faults at low overlap are therefore small errors that the correctors could remove,
+not failures far beyond their reach. On TUM RGB-D, fewer of the faults at low overlap are correctable: at 5--15\,\% overlap,
+72\,\% of the rotation faults, 40\,\% of the translation faults and 67\,\% of the depth faults of VGGT-$\Omega$ lie within reach.
+
+The evidence separates faulty from correct pairs less well as the overlap falls. The AUROC of the rotation check is 97 to 98\,\%
+at 65--85\,\% overlap on ETH3D and ScanNet++, but 79\,\% and 69\,\% at 5--15\,\% overlap. On UseGeo, it is 82\,\% at
+40--60\,\% overlap and 64 to 67\,\% below 35\,\% overlap. The translation check behaves in the same way on UseGeo, where its AUROC
+falls from 95\,\% at 40--60\,\% to 64\,\% at 5--15\,\% overlap, and it changes less on ETH3D and ScanNet++. On these three
+datasets, the depth check stays between 59 and 83\,\% at every level. On TUM RGB-D, the AUROC of the rotation check falls from
+94\,\% at 65--85\,\% overlap to 80\,\% at 5--15\,\% overlap, and that of the depth check falls from 74 to 79\,\% above 40\,\%
+overlap to 52\,\% at 5--15\,\% overlap.
+
+VGGT-$\Omega$ has too few faults on Skoltech3D for most AUROC values. Where the AUROC can be computed, the rotation check
+reaches 70\,\% at 65--85\,\% overlap and 85\,\% at 85--100\,\% overlap. For the more frequent rotation faults of VGGT-1B on
+Skoltech3D, which Table~\ref{tab:omega} does not show, the AUROC of the rotation check is only 45 to 63\,\% at the three levels.
+The rotation check compares the predicted rotation with the rotation given by the matches, and a Skoltech3D pair has few matches
+on the object.
+
+\begin{table}[t]
+\centering
+\caption{Faults of VGGT-$\Omega$ at each overlap level. The first two columns give the share of all pairs with at least one
+rotation, translation or depth fault, for VGGT-1B and VGGT-$\Omega$. The correctable columns give the share of the VGGT-$\Omega$
+pairs with a fault whose error lies within the reach of the correctors. The AUROC columns give the area under the receiver
+operating characteristic curve of the rotation, translation and depth checks for the faults of VGGT-$\Omega$. All numbers are in
+percent; a dash marks a level with fewer than five pairs on one side of the comparison.}
+\label{tab:omega}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r r r}
+\toprule
+ & \multicolumn{2}{c}{Any fault (\%)} & \multicolumn{3}{c}{Correctable (\%)} & \multicolumn{3}{c}{AUROC (\%)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Overlap (\%) & VGGT-1B & VGGT-$\Omega$ & Rotation & Translation & Depth & Rotation & Translation & Depth \\
+\midrule
+\rowsfrom{overlap_levels__rows__omega_room.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Overlap and time in a video}
+
+The TUM RGB-D pairs show how overlap relates to the time between two frames of a video. Table~\ref{tab:tum_gaps} gives the time
+between the two frames of a pair at each overlap level. Pairs with 85--100\,\% overlap are 0.5 seconds apart at the median,
+pairs with 40--60\,\% overlap 5.4 seconds and pairs with 5--15\,\% overlap 15.4 seconds. Frames that follow each other in a video
+therefore overlap strongly. Pairs with little overlap arise when a system compares frames that are seconds apart, for example
+when it recognises a place that the camera has seen before or when it keeps only a few frames of the video.
+
+\begin{table}[t]
+\centering
+\caption{Time between the two frames of a TUM RGB-D pair at each overlap level, in seconds. The percentiles are taken over the
+pairs of the level.}
+\label{tab:tum_gaps}
+\small
+\begin{tabular}{l r r r r}
+\toprule
+Overlap (\%) & Pairs & 10th percentile (s) & Median (s) & 90th percentile (s) \\
+\midrule
+\rowsfrom{overlap_levels__rows__tum_gaps.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+% New - 2026-12-05: Step 2 results
+\subsection{Correction of VGGT-$\Omega$ at each overlap level on ETH3D}
+
+Table~\ref{tab:correction} gives the share of fault-free pairs at each overlap level over all 4,344 ETH3D pairs, for VGGT-$\Omega$
+alone and for four ways of applying the correctors. In the first way, every corrector runs on every pair, and the gate decides
+which corrections are kept. In the second and the third way, a corrector runs only on the pairs for which the diagnoser flags its
+quantity, with the first-stage and with the second-stage correctors, and the gate again decides. In the fourth way, a corrector
+runs on the pairs whose quantity has a fault according to the reference, and every correction is kept. The fourth way uses the
+reference, so it shows what perfect fault labels would allow and not a result that GeoReflect can reach. The levels differ in
+size: 1,059 pairs have 5--15\,\% overlap, but only 76 pairs have 85--100\,\% overlap, so that one pair changes the share of the
+highest level by 1.3 percentage points. One scene, facade, contributes 1,550 of the 4,344 pairs.
+
+VGGT-$\Omega$ alone leaves 18\,\% of the pairs fault-free at 5--15\,\% overlap, 52\,\% at 40--60\,\% overlap and 86\,\% at
+85--100\,\% overlap. With the correctors on every pair and the gates, the share of fault-free pairs rises at every level: from 18
+to 32\,\% at 5--15\,\% overlap, from 35 to 57\,\% at 15--35\,\%, from 52 to 82\,\% at 40--60\,\%, from 75 to 82\,\% at
+65--85\,\% and from 86 to 97\,\% at 85--100\,\% overlap. The largest rise, 30 percentage points, occurs at 40--60\,\% overlap
+and not at 5--15\,\% overlap, where VGGT-$\Omega$ has the most faults. Running the correctors only on the flagged pairs gives
+lower shares, for example 29\,\% at 5--15\,\% overlap and 65\,\% at 40--60\,\% overlap, because the diagnoser flags only 83\,\%
+of the match faults and the match corrector does not run on the others. The second stage changes the share of every level by
+less than two percentage points. Even with the reference fault labels and without gates, only 34\,\% of the pairs with
+5--15\,\% overlap become fault-free.
+
+Table~\ref{tab:correction_quantity} shows that the whole rise comes from the matches. With the correctors on every pair and the
+gates, the share of pairs with a match fault falls from 79 to 60\,\% at 5--15\,\% overlap and from 43 to 11\,\% at 40--60\,\%
+overlap, whereas the shares of pairs with a rotation, translation or depth fault stay the same at every level, to within 0.1
+percentage points. The match
+corrector proposes a change only when it would keep at least 15 matches. It does so for 89\,\% of all pairs but for only
+69\,\% of the pairs with 5--15\,\% overlap, and the gates keep 99.7\,\% of its proposals. The gates keep none of the rotation
+and depth corrections and 0.2\,\% of the translation corrections. Of the rotation corrections on every pair, only 25\,\% lower the error, and of the depth corrections
+only 9\,\%, so no threshold keeps the share of kept corrections that raise the error at or below 10\,\%. Without gates, these
+correctors would add faults: on every pair with 5--15\,\% overlap, they raise the share of pairs with a rotation fault from 11 to
+35\,\% and the share with a depth fault from 21 to 70\,\%. Even on the truly faulty pairs, they lower the share of pairs with a
+rotation fault only from 11 to 8\,\%, with a translation fault from 15 to 10\,\% and with a depth fault from 21 to 19\,\% at this
+level. Most of these faults lie within the reach of the correctors according to Table~\ref{tab:omega}, but the trained
+correctors remove few of them. Because VGGT-$\Omega$ returns no matches, the corrected matches are those of VGGT-1B, and the
+rotation, translation and depth that VGGT-$\Omega$ predicts are not improved at any level.
+
+The 1,276 pairs of the first part of the study, which spread each level evenly over the scenes, follow the same pattern at
+lower shares. VGGT-$\Omega$ alone leaves 10, 25, 44, 70 and 86\,\% of them fault-free from the lowest to the highest level, and
+the correctors on every pair with the gates raise these shares to 23, 48, 70, 78 and 97\,\%.
+
+\begin{table}[t]
+\centering
+\caption{Share of the ETH3D pairs that are fault-free at each overlap level, in percent, for VGGT-$\Omega$ alone and after
+correction. The rows of the correctors differ in the pairs on which a corrector runs: every pair, the pairs for which the
+diagnoser flags its quantity, or the pairs whose quantity has a fault according to the reference. The first row gives the number
+of pairs of each level.}
+\label{tab:correction}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r}
+\toprule
+ & \multicolumn{5}{c}{Overlap (\%)} & \\
+\cmidrule(lr){2-6}
+ & 5--15 & 15--35 & 40--60 & 65--85 & 85--100 & All levels \\
+\midrule
+\rowsfrom{overlap_levels__rows__correction_all_pairs.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+% New - 2026-12-05: per-quantity fault shares before and after correction
+\begin{table}[t]
+\centering
+\caption{Share of the ETH3D pairs with a fault in each of the four quantities at each overlap level, in percent, for
+VGGT-$\Omega$ alone and after the correctors run on every pair with the gates.}
+\label{tab:correction_quantity}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l l r r r r r r}
+\toprule
+ & & \multicolumn{5}{c}{Overlap (\%)} & \\
+\cmidrule(lr){3-7}
+Quantity & Output & 5--15 & 15--35 & 40--60 & 65--85 & 85--100 & All levels \\
+\midrule
+\rowsfrom{overlap_levels__rows__correction_by_quantity_all_pairs.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+% New - 2026-12-05: every table appears before the conclusion
+\clearpage
+\section{Conclusion}
+
+Low overlap raises the share of faulty pairs for both models on the four datasets that contain such pairs. On ETH3D,
+ScanNet++, UseGeo and TUM RGB-D, rotation faults are at least three times as frequent at 5--15\,\% overlap as at 40--60\,\%
+overlap for both models, and depth and match faults are also more frequent. Translation faults also become frequent at the highest overlap levels, where the two cameras stand close
+together. On Skoltech3D, where every pair overlaps by at least 54\,\%, VGGT-$\Omega$ has almost no faults.
+
+VGGT-$\Omega$ has fewer faults than VGGT-1B at nearly every level. On ETH3D, UseGeo and TUM RGB-D it halves the share of faulty
+pairs at 40--60\,\% overlap, but below 15\,\% overlap it still has a rotation, translation or depth fault in 51 to 73\,\% of the
+pairs on the four datasets with such pairs. A stronger model therefore leaves faults mainly where the overlap is low. On ETH3D,
+ScanNet++ and UseGeo, most of these faults are small enough for the correctors of GeoReflect, whereas on TUM RGB-D a larger
+share lies beyond their reach. The evidence separates faulty from correct pairs less well at low overlap than at high overlap,
+so detecting the remaining faults is harder than reaching them. In a video, pairs with low overlap join frames that are several
+seconds apart, as when a system recognises a place that the camera has seen before.
+
+% New - 2026-12-05: conclusion of Step 2
+On ETH3D, GeoReflect retrained on VGGT-$\Omega$ raises the share of fault-free pairs at every overlap level, from 18 to 32\,\% at
+5--15\,\% overlap and from 52 to 82\,\% at 40--60\,\% overlap. The rise is largest at medium overlap, and about two thirds of the
+pairs with 5--15\,\% overlap remain faulty after correction. The whole rise comes from the corrected matches, which VGGT-1B
+provides. The gates reject the rotation and depth corrections and nearly all translation corrections, because most of these
+corrections raise the error, so the faults of VGGT-$\Omega$ itself remain at every level, although most of them lie within the
+reach of the correctors. GeoReflect therefore does not help most where VGGT-$\Omega$ fails most; that would require correctors of
+rotation, translation and depth that lower the error on most of the pairs they change.
+
+\end{document}

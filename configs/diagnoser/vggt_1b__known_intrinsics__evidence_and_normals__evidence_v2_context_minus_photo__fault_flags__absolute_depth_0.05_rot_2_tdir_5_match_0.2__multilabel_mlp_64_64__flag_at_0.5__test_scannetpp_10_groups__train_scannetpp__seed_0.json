@@ -1,0 +1,54 @@
+{
+  "errors": "vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4",
+  "evidence": [
+    "vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo",
+    "vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals"
+  ],
+  "inputs": "evidence_and_normals",
+  "inputs_params": {},
+  "features": "evidence_v2_context_minus_photo",
+  "feature_transform": "signed_log1p",
+  "labeler": "fault_flags",
+  "thresholds": {
+    "kind": "absolute",
+    "depth_abs_rel": 0.05,
+    "rotation_deg": 2.0,
+    "translation_direction_deg": 5.0,
+    "match_outlier_frac": 0.2
+  },
+  "diagnoser": "multilabel_mlp",
+  "diagnoser_params": {
+    "decision_thresholds": {
+      "match": 0.5,
+      "depth": 0.5,
+      "translation": 0.5,
+      "rotation": 0.5
+    }
+  },
+  "model": "mlp",
+  "model_params": {
+    "hidden": [
+      64,
+      64
+    ],
+    "dropout": 0.1
+  },
+  "splitter": "scene_groups_of_dataset",
+  "splitter_params": {
+    "test_dataset": "scannetpp",
+    "train_datasets": [
+      "scannetpp"
+    ],
+    "n_groups": 10,
+    "n_val_scenes": 5
+  },
+  "class_weighting": "none",
+  "optimizer_params": {
+    "lr": 0.001,
+    "weight_decay": 0.0001
+  },
+  "batch_size": 512,
+  "max_epochs": 100,
+  "patience": 15,
+  "seed": 0
+}

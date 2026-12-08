@@ -1,0 +1,20 @@
+{
+  "dataset": "botanicgarden",
+  "sequences": {
+    "1018_00": {"bag_url": "https://my.microsoftpersonalcontent.com/personal/8775740a3f2ddefb/_layouts/15/download.aspx?share=EfveLT8KdHUggIeQAAAAAAABMEgyZ61pbJnZjxPpqHJpTA",
+                "bag_bytes": 5826482733, "bag_md5": "3c1d2e5216c0a20629e0bd6d5fef5575"},
+    "1018_13": {"bag_url": "https://my.microsoftpersonalcontent.com/personal/8775740a3f2ddefb/_layouts/15/download.aspx?share=EfveLT8KdHUggIeRAAAAAAABMhPIf00oEQFuuJ-jrhG8Rg",
+                "bag_bytes": 9453894870, "bag_md5": "50ad55dc11d80c519f964a80dbeedf82"}
+  },
+  "poses_url": "https://scidata.sjtu.edu.cn/api/records/kfjy8-ex881/files/GT_pose_qnew.zip/content",
+  "poses_md5": "9620b47d36ad9f57beb28d7b4687e04f",
+  "calibration_url": "https://scidata.sjtu.edu.cn/api/records/kfjy8-ex881/files/calib_params.zip/content",
+  "calibration_md5": "a4f0029ba80d5cfbb439f8492cebfbd3",
+  "camera": "rgb0",
+  "image_topic": "/dalsa_color/left/image_raw",
+  "lidar_topics": {"vlp16": "/velodyne_points", "livox": "/livox/lidar"},
+  "pose_topic": "/gt_poses",
+  "frame_spacing_m": 0.25,
+  "max_azimuth_deg": 60.0,
+  "connections": 8
+}

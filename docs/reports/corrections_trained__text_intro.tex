@@ -1,0 +1,17 @@
+{\small The training, scoring and gates ran on Kaggle (four jobs, named in \texttt{corrections\_trained\_\_*\_\_meta.json}). The tables were computed on the Mac from their outputs on 2026-11-21.}
+
+\begin{itemize}
+\item \textbf{Labels.} The true labels switch each corrector on: matches over 20\,\% wrong, rotation over $2^\circ$, translation direction over $5^\circ$,
+      depth over 5\,\% (per view). No diagnoser is involved. Every corrector reads the unedited VGGT output; none passes its result to another.
+\item \textbf{Correctors.} Matches: a keep-probability per match. Rotation and translation: weights for the matches and the surface directions and
+      a damping give one least-squares step of the pose, at most $5^\circ$ (rotation) and $15^\circ$ (translation). Depth: a correction per pixel,
+      $D\exp(\Delta D)$ with $|\Delta D|\le 0.15$, read from the image, the depth and its disagreement with the other views of the tuple.
+\item \textbf{Training.} Scene-disjoint rounds (ETH3D 13 rounds of one test scene, ScanNet++ 10 rounds of 5 test scenes), one seed. Rotation,
+      translation and depth also train on as many correct examples with an injected fault (rotation $2$--$7^\circ$, translation $5$--$20^\circ$,
+      depth 5--15\,\% plus a smooth field). Every row below is from a round's test scenes.
+\item \textbf{Gates.} One per corrector, fit on the test rows of the other rounds; it accepts an edit when its score is at or over the lowest
+      threshold at which at most 10\,\% of the accepted edits made the error worse on held-out scenes.
+\item \textbf{All four together} (section 5): pairs with no fault rise from \EthFaultFreeBefore\,\% to \EthFaultFreeTrained\,\% on ETH3D
+      (\EthFaultFreeGated\,\% with the gates; simple correctors \EthFaultFreeSimple\,\%) and from \SppFaultFreeBefore\,\% to \SppFaultFreeTrained\,\%
+      on ScanNet++ (\SppFaultFreeGated\,\% with the gates; simple correctors \SppFaultFreeSimple\,\%).
+\end{itemize}

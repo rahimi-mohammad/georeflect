@@ -1,0 +1,28 @@
+{
+ "dataset": "eth3d",
+ "tuples": "eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0",
+ "errors": "vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4",
+ "evidence": "vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo",
+ "new_evidence_job": "outputs/kaggle/georeflect-eth3d-518-evidence-normals-own/out",
+ "pairs": "labelled pairs with match_outlier_frac > 0.2",
+ "classes": "rotation wrong = rotation_error_deg > 2, translation wrong = translation_direction_error_deg > 5",
+ "features": {
+  "rotgapold": "pose_rotation_gap_deg",
+  "rotgapnew": "normals_rotation_gap_deg",
+  "transgap": "pose_direction_gap_deg",
+  "denseagree": "dense_consistent_frac_min"
+ },
+ "quantiles": [
+  5,
+  25,
+  50,
+  75,
+  95
+ ],
+ "samples_per_class": 150,
+ "sample_seed": 0,
+ "jitter": 0.2,
+ "display_floor_deg": 0.1,
+ "date": "2026-11-20",
+ "code_revision": "c45669e-dirty"
+}

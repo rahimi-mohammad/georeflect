@@ -1,0 +1,26 @@
+{
+  "dataset": "botanicgarden",
+  "scenes": ["1018_00__part_0", "1018_00__part_1", "1018_13__part_0", "1018_13__part_1", "1018_13__part_2", "1018_13__part_3"],
+  "url_template": "",
+  "archive_subdirs": {},
+  "image_width": 518,
+  "size_multiple": 14,
+  "footprint": {"depth_min_valid_frac": 0.02, "depth_max_rel_spread": 0.05, "rows_per_chunk": 32},
+  "dataset_params": {
+    "frames_per_scene": 39,
+    "frame_spacing_m": 1.0,
+    "max_rotation_rate_deg_s": 15.0,
+    "rotation_rate_half_window_s": 0.2,
+    "lidars": ["livox", "vlp16"],
+    "lidar_half_window_s": 1.0,
+    "time_offsets_s": {"camera": 0.025, "livox": 0.05, "vlp16": 0.05},
+    "cross_lidar_rel_tol": 0.05,
+    "lidar_depth": {
+      "min_range_m": 0.8, "max_range_m": 60.0,
+      "occlusion_window_px": 5, "occlusion_rel_gap": 0.1, "occlusion_min_count": 2,
+      "support_window_px": 5, "support_rel_tol": 0.05, "support_min_count": 3,
+      "fill_window_px": 5, "fill_rel_spread": 0.05, "fill_min_count": 6, "fill_passes": 2,
+      "edge_window_px": 3, "edge_max_rel_spread": 0.1
+    }
+  }
+}

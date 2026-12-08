@@ -1,0 +1,44 @@
+{
+ "account": "friend",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-eth3d-518-low-overlap-inputs"
+ ],
+ "kernel_sources": [
+  "georeflect-eth3d-518-low-overlap-vggt-friend"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/eth3d_width_518__n_2__count_100__overlap_0.05_to_0.35__seed_0.json --source backbone --backbone-roots /kaggle/input/**/out/backbone --data-roots /kaggle/input --out-root {OUT}/evidence_shape_pnp_dense_photo_shard_0 --shard 0 --num-shards 3",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/eth3d_width_518__n_2__count_100__overlap_0.05_to_0.35__seed_0.json --source backbone --backbone-roots /kaggle/input/**/out/backbone --data-roots /kaggle/input --out-root {OUT}/evidence_shape_pnp_dense_photo_shard_1 --shard 1 --num-shards 3",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/eth3d_width_518__n_2__count_100__overlap_0.05_to_0.35__seed_0.json --source backbone --backbone-roots /kaggle/input/**/out/backbone --data-roots /kaggle/input --out-root {OUT}/evidence_shape_pnp_dense_photo_shard_2 --shard 2 --num-shards 3",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals.json --tuples configs/tuples/eth3d_width_518__n_2__count_100__overlap_0.05_to_0.35__seed_0.json --source backbone --backbone-roots /kaggle/input/**/out/backbone --data-roots /kaggle/input --out-root {OUT}/evidence_normals_shard_0 --shard 0 --num-shards 1",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   }
+  ]
+ ]
+}

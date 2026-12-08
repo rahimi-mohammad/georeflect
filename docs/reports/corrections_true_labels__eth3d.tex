@@ -1,0 +1,98 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,landscape,margin=1.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,tabularx,array,xcolor,enumitem}
+\setlist{nosep,leftmargin=1.5em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% New - 2026-11-21: every number is read from the files written by analyze_corrections.py (see corrections_true_labels__eth3d__meta.json)
+\input{corrections_true_labels__eth3d__numbers.tex}
+\makeatletter\newcommand{\rowsfrom}[1]{\@@input #1 }\makeatother
+
+\begin{document}
+{\Large\bfseries Do the correctors work? Simple correctors under the true labels, ETH3D}
+
+{\small The corrections ran on Kaggle (job \texttt{eth3d\_518\_corrections\_true\_labels\_own}). The tables below were computed on the Mac from its output on 2026-11-21.}
+
+\section*{1. What was tested}
+\begin{itemize}
+\item \textbf{Pairs.} All \Pairs{} ETH3D view pairs; the \Labelled{} pairs whose four errors can be measured are reported.
+\item \textbf{Switches.} The true labels switch the correctors: a corrector is \emph{on} for a pair when the measured error of its variable is over the cutoff
+      (matches: over 20\,\% wrong; rotation: over $2^\circ$; translation direction: over $5^\circ$; depth: over 5\,\%). No diagnoser is involved.
+\item \textbf{Correctors.} They are not trained. Each one replaces its variable by an estimate that the evidence code already computes. Nothing is clipped.
+\item \textbf{Order.} Matches, rotation, translation, depth. A corrector that is on passes its result to the later ones.
+\item \textbf{Scoring.} \emph{Fixed}: the corrector was on and the error is under the cutoff afterwards. \emph{Broken}: the corrector was off, was applied anyway, and the error is
+      over the cutoff afterwards. \emph{Better} and \emph{worse} compare the error after with the error before. A corrector with no proposal leaves the error as it is.
+\end{itemize}
+
+\section*{2. When the variable is wrong (corrector on)}
+{\small
+\begin{tabular}{L{8.6cm} r c c c c c c}
+\toprule
+\textbf{Corrector} & \textbf{Pairs} & \textbf{Has a proposal} & \textbf{Median error before} & \textbf{after} & \textbf{Fixed} & \textbf{Better} & \textbf{Worse} \\
+\midrule
+\rowsfrom{corrections_true_labels__eth3d__on_rows.tex}
+\bottomrule
+\end{tabular}}
+
+The error of the matches is the share of wrong matches, the error of the depth is its mean relative error, and the two pose errors are angles.
+
+\section*{3. When the variable is correct (corrector off, applied anyway)}
+{\small
+\begin{tabular}{L{8.6cm} r c c c c c}
+\toprule
+\textbf{Corrector} & \textbf{Pairs} & \textbf{Has a proposal} & \textbf{Median error before} & \textbf{after} & \textbf{Broken} & \textbf{Worse} \\
+\midrule
+\rowsfrom{corrections_true_labels__eth3d__off_rows.tex}
+\bottomrule
+\end{tabular}}
+
+\newpage
+\section*{4. The same, split by whether the matches of the pair are right}
+{\small
+\begin{tabular}{L{8.2cm} r c c c r c c c}
+\toprule
+ & \multicolumn{4}{c}{\textbf{Matches right}} & \multicolumn{4}{c}{\textbf{Matches wrong}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+\textbf{Corrector} & pairs on & fixed & worse & broken when off & pairs on & fixed & worse & broken when off \\
+\midrule
+\rowsfrom{corrections_true_labels__eth3d__right_rows.tex}
+\bottomrule
+\end{tabular}}
+
+\section*{5. Share fixed, by the share of wrong matches (pairs with the corrector on, in grey)}
+{\small
+\begin{tabular}{L{8.2cm} c c c c c}
+\toprule
+\textbf{Corrector} & \textbf{under 20\,\%} & \textbf{20 to 50\,\%} & \textbf{50 to 80\,\%} & \textbf{80 to 95\,\%} & \textbf{95\,\% or more} \\
+\midrule
+\rowsfrom{corrections_true_labels__eth3d__bin_rows.tex}
+\bottomrule
+\end{tabular}}
+
+\newpage
+\section*{6. Accepting only small edits}
+A proposal is accepted when its angle to the unedited estimate is at most the limit. Otherwise the estimate stays as it is.
+
+{\small
+\begin{tabular}{L{8.2cm} c c c c c c}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{Corrector on}} & \multicolumn{2}{c}{\textbf{Corrector off}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+\textbf{Corrector} & \textbf{Limit} & accepted & fixed & worse & accepted & broken \\
+\midrule
+\rowsfrom{corrections_true_labels__eth3d__gate_rows.tex}
+\bottomrule
+\end{tabular}}
+
+\section*{7. The whole chain under the true labels}
+Each variable that is wrong takes the first corrector of its kind (rotation: fitted from the matches; translation: with the rotation held fixed).
+The share of pairs with no fault rises from \NoFaultBefore\,\% to \NoFaultAfter\,\%. Wrong before and after:
+matches \MatchWrongBefore\,\% and \MatchWrongAfter\,\%, rotation \RotationWrongBefore\,\% and \RotationWrongAfter\,\%,
+translation \TranslationWrongBefore\,\% and \TranslationWrongAfter\,\%, depth \DepthWrongBefore\,\% and \DepthWrongAfter\,\%.
+For the rotation, taking the surface directions where they exist and the fitted rotation elsewhere fixes \RotFixedCombined\,\% of the rotation-wrong pairs,
+against \RotFixedFitted\,\% for the fitted rotation alone; the surface directions exist for \SurfaceAvailableOn\,\% of those pairs and fix \RotFixedSurfaceAvailable\,\% of them.
+\end{document}

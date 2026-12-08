@@ -1,0 +1,27 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-eth3d-518-scenes-and-vggt-outputs"
+ ],
+ "kernel_sources": [],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/build_tuples.py --config configs/tuples/eth3d_width_518__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__2000_pairs_each__seed_0.json --data-roots /kaggle/input --out-root {OUT}/data",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   }
+  ]
+ ]
+}

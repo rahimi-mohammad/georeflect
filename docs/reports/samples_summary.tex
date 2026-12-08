@@ -1,0 +1,22 @@
+\section*{The ten samples}
+\begin{center}\small
+\begin{tabular}{r l l r r l r}
+\toprule
+sample & dataset & scene & $N$ & pairs & labels (pairs per class) & diagnoser correct \\
+\midrule
+1 & eth3d & \texttt{playground} & 4 & 6 & match 6 & 3 / 6 \\
+2 & eth3d & \texttt{office} & 4 & 6 & clean 3, match 3 & 6 / 6 \\
+3 & eth3d & \texttt{facade} & 4 & 6 & clean 6 & 6 / 6 \\
+4 & eth3d & \texttt{facade} & 8 & 28 & clean 15, translation 2, match 7 & 21 / 24 \\
+5 & eth3d & \texttt{terrace} & 2 & 1 & match 1 & 1 / 1 \\
+6 & scannetpp & \texttt{bde1e479ad} & 2 & 1 & match 1 & 1 / 1 \\
+7 & scannetpp & \texttt{ac48a9b736} & 2 & 1 & depth 1 & 1 / 1 \\
+8 & scannetpp & \texttt{25f3b7a318} & 8 & 28 & match 8, ambiguous 16 & 13 / 24 \\
+9 & scannetpp & \texttt{c49a8c6cff} & 4 & 6 & clean 1, match 5 & 5 / 6 \\
+10 & scannetpp & \texttt{5ee7c22ba0} & 8 & 28 & match 2, ambiguous 17 & 17 / 19 \\
+\midrule
+all & & & & 111 & & 74 / 94 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pairs with an error the reference cannot decide (too few reference pixels or matches) have no label and are left out of the count.

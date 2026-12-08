@@ -1,0 +1,25 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-usegeo-depth-resized"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/usegeo_width_518__intrinsics_orientation_file__depth_range__rotation_omega_phi_kappa.json --data-root {OUT}/data --raw-root /kaggle/input",
+    "env": {"OMP_NUM_THREADS": "4"}
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/build_tuples.py --config configs/tuples/usegeo_width_518__intrinsics_orientation_file__depth_range__rotation_omega_phi_kappa__n_2_4__count_100__min_overlap_0.2__seed_0.json --data-roots {OUT}/data --out-root {OUT}/data",
+    "env": {"OMP_NUM_THREADS": "4"}
+   }
+  ]
+ ]
+}

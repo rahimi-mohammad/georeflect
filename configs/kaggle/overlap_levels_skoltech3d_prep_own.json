@@ -1,0 +1,62 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": true,
+ "pip": [],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/skoltech3d_width_518__camera_tis_right__light_ambient_best__depth_stl_clean_rec.json --data-root {OUT}/data_shard_0 --raw-root /tmp/raw_0 --scenes amber_vase beer_mug blue_shampoo_bottle ceramic_hugging_pigeons colanders dutch_oven golden_snail green_flower_pot green_spiky_ball grey_braided_box large_cezve mittens orange_mini_vacuum pink_guitar plastic_micro_cover red_boxing_helmet red_kettle ribbed_flowerpot skate steel_samovar white_bears_jug white_castle_towers white_fox_figurine white_mixer white_skates wooden_clock yellow_dragon_pot"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/skoltech3d_width_518__camera_tis_right__light_ambient_best__depth_stl_clean_rec.json --data-root {OUT}/data_shard_1 --raw-root /tmp/raw_1 --scenes animal_skulls black_dewar brown_relief_pot ceramic_kissing_pigeons crane_toy enamel_bowl green_bucket green_funnels green_tea_bag jewelry_box large_coral_backpack moon_pillow painted_cup pink_toy_arc plush_bear red_cat red_moai rose_bowl_with_cover small_wooden_chessboard teapot_and_candlestick white_bicycle_dewar white_ceramic_elephant white_human_skull white_owl_cup white_ski_boot wooden_trex yellow_toy_bus"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/skoltech3d_width_518__camera_tis_right__light_ambient_best__depth_stl_clean_rec.json --data-root {OUT}/data_shard_2 --raw-root /tmp/raw_2 --scenes balancing_board black_lunch_box candlestick_thing chicken_toy dragon fencing_mask green_carved_pot green_lumpy_ball green_tea_boxes jin_chan large_sprinkler orange_cash_register painted_samovar pink_wheeled_alarm_clock purple_iron red_ceramic_fish red_table_lamp round_box snowman vintage_camera white_box white_ceramic_monkey white_iron white_piggybank white_starry_jug yellow_bike_wheel yellow_toy_truck"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/skoltech3d_width_518__camera_tis_right__light_ambient_best__depth_stl_clean_rec.json --data-root {OUT}/data_shard_3 --raw-root /tmp/raw_3 --scenes bamboo_box blue_boxing_gloves ceramic_girl_in_hat christmas_tree_stand dumbbells golden_bust green_cooking_pot green_relief_kettle grey_bike_helmet large_candles large_white_jug orange_facey_cup pink_boot plastic_basket red_bionicle_mask red_cotton_candy_machine red_telescope rubiks_cube steel_grater watering_can white_castle_land white_christmas_star white_leafy_cup white_pot white_toaster yellow_coffee_mill"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "4"
+    },
+    "cmd": "scripts/build_tuples.py --config configs/tuples/skoltech3d_width_518__camera_tis_right__light_ambient_best__depth_stl_clean_rec__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --data-roots {OUT} --out-root {OUT}/data"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "4"
+    },
+    "cmd": "scripts/check_reference_agreement.py --tuples configs/tuples/skoltech3d_width_518__camera_tis_right__light_ambient_best__depth_stl_clean_rec__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --data-roots {OUT} --out-root {OUT}/reference_check --pairs-per-scene 8 --min-overlap 0.3 --seed 0"
+   }
+  ]
+ ]
+}

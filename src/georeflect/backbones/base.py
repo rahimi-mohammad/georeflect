@@ -72,5 +72,12 @@ def grid_queries(H: int, W: int, n: int, rng: np.random.Generator) -> np.ndarray
     return np.stack([u.ravel(), v.ravel()], -1).astype(np.float32)
 
 
+# New - 2026-11-25: for a backbone without a tracking head
+@QUERY_SAMPLERS.register("none")
+def no_queries(H: int, W: int, n: int, rng: np.random.Generator) -> np.ndarray:
+    assert n == 0, f"the 'none' sampler takes queries_per_view 0, got {n}"
+    return np.zeros((0, 2), np.float32)
+
+
 def queries_for_views(sampler: str, N: int, H: int, W: int, n: int, rng: np.random.Generator) -> List[np.ndarray]:
     return [QUERY_SAMPLERS[sampler](H, W, n, rng) for _ in range(N)]

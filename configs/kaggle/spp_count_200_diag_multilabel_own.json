@@ -1,0 +1,125 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-scannetpp-518-count-200-eval-tables"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_0.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_0.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 3 4 5 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_0.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 6 7 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_0.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 8 9 --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_0.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_1.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_1.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 3 4 5 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_1.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 6 7 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_1.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 8 9 --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_1.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_2.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_2.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 3 4 5 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_2.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 6 7 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_2.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 8 9 --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_2.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cpu"
+   }
+  ]
+ ]
+}

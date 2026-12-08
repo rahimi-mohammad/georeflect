@@ -1,2 +1,2 @@
 # New - 2026-11-10
-from georeflect.diagnoser import data, model, training  # noqa: F401  registers labelers, splitters, models
+from georeflect.diagnoser import data, inputs, model, training, variants  # noqa: F401  fills the registries

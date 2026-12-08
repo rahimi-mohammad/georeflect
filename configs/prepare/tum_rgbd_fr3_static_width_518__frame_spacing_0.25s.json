@@ -1,0 +1,32 @@
+{
+ "dataset": "tum_rgbd",
+ "scenes": [
+  "freiburg3_cabinet",
+  "freiburg3_large_cabinet",
+  "freiburg3_long_office_household",
+  "freiburg3_nostructure_notexture_far",
+  "freiburg3_nostructure_notexture_near_withloop",
+  "freiburg3_nostructure_texture_far",
+  "freiburg3_nostructure_texture_near_withloop",
+  "freiburg3_structure_notexture_far",
+  "freiburg3_structure_notexture_near",
+  "freiburg3_structure_texture_far",
+  "freiburg3_structure_texture_near",
+  "freiburg3_teddy"
+ ],
+ "url_template": "https://cvg.cit.tum.de/rgbd/dataset/freiburg3/rgbd_dataset_{scene}.tgz",
+ "archive_subdirs": {},
+ "image_width": 518,
+ "size_multiple": 14,
+ "footprint": {
+  "depth_min_valid_frac": 0.02,
+  "depth_max_rel_spread": 0.05,
+  "rows_per_chunk": 32
+ },
+ "dataset_params": {
+  "camera": "freiburg3",
+  "frame_spacing_s": 0.25,
+  "max_depth_gap_s": 0.02,
+  "max_groundtruth_gap_s": 0.05
+ }
+}

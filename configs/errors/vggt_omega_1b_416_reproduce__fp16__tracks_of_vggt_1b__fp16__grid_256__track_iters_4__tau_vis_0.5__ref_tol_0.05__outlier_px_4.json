@@ -1,0 +1,7 @@
+{
+  "backbone": "vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4",
+  "tau_vis": 0.5,
+  "ref_depth_rel_tol": 0.05,
+  "match_outlier_px": 4.0,
+  "depth_ratio_threshold": 1.25
+}

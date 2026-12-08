@@ -1,0 +1,71 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [],
+ "kernel_sources": [
+  "georeflect-overlap-levels-tum-prep-own",
+  "georeflect-overlap-levels-tum-backbones-own"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/tum_rgbd_fr3_static_width_518__frame_spacing_0.25s__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_vggt_1b_shape_pnp_dense_photo_shard_0 --shard 0 --num-shards 3",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/tum_rgbd_fr3_static_width_518__frame_spacing_0.25s__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_vggt_1b_shape_pnp_dense_photo_shard_1 --shard 1 --num-shards 3",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/tum_rgbd_fr3_static_width_518__frame_spacing_0.25s__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_vggt_1b_shape_pnp_dense_photo_shard_2 --shard 2 --num-shards 3",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals.json --tuples configs/tuples/tum_rgbd_fr3_static_width_518__frame_spacing_0.25s__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_vggt_1b_normals_shard_0 --shard 0 --num-shards 1",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/tum_rgbd_fr3_static_width_518__frame_spacing_0.25s__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_vggt_omega_shape_pnp_dense_photo_shard_0 --shard 0 --num-shards 3",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/tum_rgbd_fr3_static_width_518__frame_spacing_0.25s__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_vggt_omega_shape_pnp_dense_photo_shard_1 --shard 1 --num-shards 3",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/tum_rgbd_fr3_static_width_518__frame_spacing_0.25s__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_vggt_omega_shape_pnp_dense_photo_shard_2 --shard 2 --num-shards 3",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals.json --tuples configs/tuples/tum_rgbd_fr3_static_width_518__frame_spacing_0.25s__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_vggt_omega_normals_shard_0 --shard 0 --num-shards 1",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   }
+  ]
+ ]
+}

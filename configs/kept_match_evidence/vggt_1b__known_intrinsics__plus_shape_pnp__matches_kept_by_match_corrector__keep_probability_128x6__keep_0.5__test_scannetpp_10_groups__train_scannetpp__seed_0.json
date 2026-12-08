@@ -1,0 +1,6 @@
+{
+  "evidence": "vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp",
+  "inputs": "vggt_1b__known_intrinsics__tau_vis_0.5__normals__88x128__log_ratio_step_0.0001",
+  "match_filter": "match_corrector",
+  "match_corrector": "vggt_1b__known_intrinsics__match__keep_probability_128x6__keep_0.5__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_scannetpp_10_groups__train_scannetpp__seed_0"
+}

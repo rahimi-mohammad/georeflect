@@ -1,0 +1,71 @@
+{
+ "errors": "vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4",
+ "evidence_on_all_matches": "vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo",
+ "tuples": "scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_40__min_overlap_0.2__seed_0",
+ "kept": [
+  [
+   "kept_by_match_corrector=outputs/kaggle/georeflect-spp-518-kept-match-evidence-own/out",
+   "vggt_1b__known_intrinsics__plus_shape_pnp__matches_kept_by_match_corrector__keep_probability_128x6__keep_0.5__test_scannetpp_10_groups__train_scannetpp__seed_0"
+  ],
+  [
+   "reference_correct_matches=outputs/kaggle/georeflect-spp-518-reference-match-evidence-own/out",
+   "vggt_1b__known_intrinsics__plus_shape_pnp__matches_kept_by_reference_within_cutoff"
+  ]
+ ],
+ "features": "evidence_v2_context",
+ "thresholds": {
+  "kind": "absolute",
+  "depth_abs_rel": 0.05,
+  "rotation_deg": 2.0,
+  "translation_direction_deg": 5.0,
+  "match_outlier_frac": 0.2
+ },
+ "pairs": 70000,
+ "labelled": 60843,
+ "false_alarms": 0.1,
+ "scene_count": 50,
+ "tuple_count": 6000,
+ "features_analysed": 108,
+ "checkable_share_of_matches": 0.7227838266526228,
+ "median_matches": 233.0,
+ "median_correct_matches": 48.0,
+ "pairs_under_min_correct_matches_by_tuple_size": {
+  "2": 0.0315,
+  "4": 0.17733691414710215,
+  "8": 0.3809936575052854
+ },
+ "min_matches": 15,
+ "predictions": "outputs/kaggle_datasets/georeflect-spp-518-diagnosis-seed-0/diagnoser_eval/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_scannetpp_10_groups__train_scannetpp__seed_0/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_40__min_overlap_0.2__seed_0/test/predictions.csv",
+ "corrector_eval": [
+  "outputs/kaggle_datasets/georeflect-spp-518-corrector-eval-seed-0/a-friend2/corrector_eval/vggt_1b__known_intrinsics__match__keep_probability_128x6__keep_0.5__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_scannetpp_10_groups__train_scannetpp__seed_0/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_40__min_overlap_0.2__seed_0/examples.csv",
+  "outputs/kaggle_datasets/georeflect-spp-518-corrector-eval-seed-0/b-friend/corrector_eval/vggt_1b__known_intrinsics__match__keep_probability_128x6__keep_0.5__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_scannetpp_10_groups__train_scannetpp__seed_0/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_40__min_overlap_0.2__seed_0/examples.csv"
+ ],
+ "plumbing": {
+  "kept_by_match_corrector": {
+   "pairs": 70000,
+   "pairs_that_lose_no_match": 29820,
+   "columns_compared": 40,
+   "cells_that_differ": 0,
+   "cells_that_differ_by_more_than_1e-6": 0,
+   "matches_kept_share": 0.5977511404295767,
+   "pairs_with_the_corrector_tables_kept_count": 0.9999506927666288,
+   "largest_kept_count_gap": 1.0
+  },
+  "reference_correct_matches": {
+   "pairs": 70000,
+   "pairs_that_lose_no_match": 29289,
+   "columns_compared": 40,
+   "cells_that_differ": 0,
+   "cells_that_differ_by_more_than_1e-6": 0,
+   "matches_kept_share": 0.516598894710706,
+   "pairs_with_the_expected_kept_count": 1.0,
+   "largest_kept_count_gap": 0.0
+  }
+ },
+ "faulty_share": {
+  "rotation": 0.11697319330079056,
+  "translation": 0.16139901056818368,
+  "depth": 0.28343441316174417,
+  "match": 0.901040382624131
+ }
+}

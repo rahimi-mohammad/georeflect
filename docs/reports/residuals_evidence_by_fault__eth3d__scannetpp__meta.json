@@ -1,0 +1,139 @@
+{
+ "date": "2026-11-21",
+ "code_revision": "c45669e-dirty",
+ "script": "extract_residuals_by_fault.py (session scratchpad)",
+ "errors": "vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4",
+ "evidence": [
+  "vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo",
+  "vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals",
+  "vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_residuals"
+ ],
+ "datasets": {
+  "eth3d": {
+   "errors": [
+    "outputs/kaggle_datasets/georeflect-eth3d-518-eval-tables"
+   ],
+   "evidence": [
+    "outputs/kaggle_datasets/georeflect-eth3d-518-eval-tables",
+    "outputs/kaggle/georeflect-eth3d-518-evidence-normals-own/out",
+    "outputs/kaggle/georeflect-eth3d-518-evidence-residuals-own/out"
+   ],
+   "tuples": "eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0",
+   "pairs": 38476,
+   "new_rows": 45392,
+   "labelled_pairs": 38476,
+   "valid_residuals_share": 0.9863551304709429
+  },
+  "scannetpp": {
+   "errors": [
+    "outputs/kaggle/georeflect-spp-count-200-eval-own-0-1/out",
+    "outputs/kaggle/georeflect-spp-count-200-eval-own-2-3/out",
+    "outputs/kaggle/georeflect-spp-count-200-eval-friend-4-5/out",
+    "outputs/kaggle/georeflect-spp-count-200-eval-friend-6-7/out",
+    "outputs/kaggle/georeflect-spp-count-200-eval-friend2-8-9/out",
+    "outputs/kaggle/georeflect-spp-count-200-eval-friend2-10-11/out"
+   ],
+   "evidence": [
+    "outputs/kaggle/georeflect-spp-count-200-eval-own-0-1/out",
+    "outputs/kaggle/georeflect-spp-count-200-eval-own-2-3/out",
+    "outputs/kaggle/georeflect-spp-count-200-eval-friend-4-5/out",
+    "outputs/kaggle/georeflect-spp-count-200-eval-friend-6-7/out",
+    "outputs/kaggle/georeflect-spp-count-200-eval-friend2-8-9/out",
+    "outputs/kaggle/georeflect-spp-count-200-eval-friend2-10-11/out",
+    "outputs/kaggle/georeflect-spp-count-200-normals-own-0-1/out",
+    "outputs/kaggle/georeflect-spp-count-200-normals-own-2-3/out",
+    "outputs/kaggle/georeflect-spp-count-200-normals-friend-4-5/out",
+    "outputs/kaggle/georeflect-spp-count-200-normals-friend-6-7/out",
+    "outputs/kaggle/georeflect-spp-count-200-normals-friend2-8-9/out",
+    "outputs/kaggle/georeflect-spp-count-200-normals-friend2-10-11/out",
+    "outputs/kaggle/georeflect-spp-count-200-residuals-own-0-1/out",
+    "outputs/kaggle/georeflect-spp-count-200-residuals-own-2-3/out",
+    "outputs/kaggle/georeflect-spp-count-200-residuals-friend-4-5/out",
+    "outputs/kaggle/georeflect-spp-count-200-residuals-friend-6-7/out",
+    "outputs/kaggle/georeflect-spp-count-200-residuals-friend2-8-9/out",
+    "outputs/kaggle/georeflect-spp-count-200-residuals-friend2-10-11/out"
+   ],
+   "tuples": "scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0",
+   "pairs": 303598,
+   "new_rows": 349914,
+   "labelled_pairs": 303598,
+   "valid_residuals_share": 0.962631506136404
+  }
+ },
+ "wrong": {
+  "depth": "depth_abs_rel_max > 0.05",
+  "rotation": "rotation_error_deg > 2.0",
+  "translation": "translation_direction_error_deg > 5.0",
+  "match": "match_outlier_frac > 0.2"
+ },
+ "groups": "by the variables a feature is computed from: none wrong, exactly one wrong, several wrong; other variables ignored",
+ "features": {
+  "epipolar": {
+   "column": "residuals_epipolar_median_px",
+   "uses": [
+    "rotation",
+    "translation",
+    "match"
+   ],
+   "log_axis": true
+  },
+  "across": {
+   "column": "residuals_across_median_px",
+   "uses": [
+    "rotation",
+    "translation",
+    "match"
+   ],
+   "log_axis": true
+  },
+  "along": {
+   "column": "residuals_along_median_px",
+   "uses": [
+    "depth",
+    "rotation",
+    "translation",
+    "match"
+   ],
+   "log_axis": true
+  },
+  "acrossfrac": {
+   "column": "residuals_across_frac_median",
+   "uses": [
+    "depth",
+    "rotation",
+    "translation",
+    "match"
+   ],
+   "log_axis": false
+  },
+  "depthratio": {
+   "column": "residuals_depth_log_ratio_median",
+   "uses": [
+    "depth",
+    "rotation",
+    "translation",
+    "match"
+   ],
+   "log_axis": true
+  },
+  "rotonly": {
+   "column": "residuals_rotation_only_median_px",
+   "uses": [
+    "rotation",
+    "match"
+   ],
+   "log_axis": true
+  }
+ },
+ "ranking": "chance that the check is more extreme for a pair whose variable is wrong than for one whose variable is correct; 0.5 is a coin flip",
+ "quantiles": [
+  5,
+  25,
+  50,
+  75,
+  95
+ ],
+ "samples_per_group": 150,
+ "sample_seed": 0,
+ "display": "values are clipped to the panel range"
+}

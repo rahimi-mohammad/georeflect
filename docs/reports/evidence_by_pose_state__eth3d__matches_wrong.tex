@@ -1,0 +1,97 @@
+\documentclass[10pt,border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.18}
+\usepackage{csvsimple}
+\usepackage{xfp}
+
+% New - 2026-11-20: every number is read from the two tables next to this file (see the __meta.json beside them)
+\pgfplotstableread[col sep=comma]{evidence_by_pose_state__eth3d__matches_wrong__samples.csv}\samples
+\newcommand{\loadquantiles}{%
+  \csvreader{evidence_by_pose_state__eth3d__matches_wrong__quantiles.csv}%
+    {feature=\cF,class=\cC,pairs=\cN,available=\cA,p5=\cPa,p25=\cPb,p50=\cPc,p75=\cPd,p95=\cPe}{%
+    \expandafter\xdef\csname q@\cF @\cC @p5\endcsname{\cPa}%
+    \expandafter\xdef\csname q@\cF @\cC @p25\endcsname{\cPb}%
+    \expandafter\xdef\csname q@\cF @\cC @p50\endcsname{\cPc}%
+    \expandafter\xdef\csname q@\cF @\cC @p75\endcsname{\cPd}%
+    \expandafter\xdef\csname q@\cF @\cC @p95\endcsname{\cPe}%
+    \expandafter\xdef\csname a@\cF @\cC\endcsname{\cA}%
+    \expandafter\xdef\csname n@\cC\endcsname{\cN}}}
+\newcommand{\q}[3]{\csname q@#1@#2@#3\endcsname}
+\newcommand{\available}[2]{\pgfmathprintnumber[fixed,precision=0]{\fpeval{100*\csname a@#1@#2\endcsname}}\%}
+\newcommand{\pairsof}[1]{\pgfmathprintnumber[fixed,precision=0]{\csname n@#1\endcsname}}
+\newcommand{\allpairs}{\pgfmathprintnumber[fixed,precision=0]{\the\numexpr\csname n@neither\endcsname+\csname n@rotation\endcsname+\csname n@translation\endcsname+\csname n@both\endcsname\relax}}
+
+\definecolor{cneither}{RGB}{110,110,110}
+\definecolor{crotation}{RGB}{213,94,0}
+\definecolor{ctranslation}{RGB}{0,158,115}
+\definecolor{cboth}{RGB}{0,114,178}
+\newcommand{\halfbox}{0.3}
+
+% 1. a random sample of pairs of one class, 2. its box: quartiles, median, whiskers at the 5th and 95th percentile
+\newcommand{\samplepoints}[3]{\addplot[only marks,mark=*,mark size=0.7pt,#3,opacity=0.4,forget plot] table[x=x#1#2,y=y#1#2] {\samples};}
+\newcommand{\boxat}[6]{% feature, class, position, colour, decimals of the median, unit of the median
+  \draw[#4,line width=0.9pt] (axis cs:#3,\q{#1}{#2}{p5}) -- (axis cs:#3,\q{#1}{#2}{p25}) (axis cs:#3,\q{#1}{#2}{p75}) -- (axis cs:#3,\q{#1}{#2}{p95});
+  \draw[#4,line width=0.9pt,fill=#4,fill opacity=0.18] (axis cs:\fpeval{#3-\halfbox},\q{#1}{#2}{p25}) rectangle (axis cs:\fpeval{#3+\halfbox},\q{#1}{#2}{p75});
+  \draw[#4,line width=2.5pt] (axis cs:\fpeval{#3-\halfbox},\q{#1}{#2}{p50}) -- (axis cs:\fpeval{#3+\halfbox},\q{#1}{#2}{p50});
+  \node[font=\footnotesize,anchor=south,inner sep=2pt] at (axis cs:#3,\q{#1}{#2}{p95}) {\edef\medianvalue{\q{#1}{#2}{p50}}\pgfmathprintnumber[fixed,fixed zerofill,precision=#5]{\medianvalue}#6};}
+\newcommand{\panel}[3]{% feature, decimals, unit
+  \samplepoints{#1}{neither}{cneither}\samplepoints{#1}{rotation}{crotation}\samplepoints{#1}{translation}{ctranslation}\samplepoints{#1}{both}{cboth}
+  \boxat{#1}{neither}{1}{cneither}{#2}{#3}\boxat{#1}{rotation}{2}{crotation}{#2}{#3}
+  \boxat{#1}{translation}{3}{ctranslation}{#2}{#3}\boxat{#1}{both}{4}{cboth}{#2}{#3}}
+\newcommand{\cutoff}[1]{\draw[black!65,dashed,line width=1pt] (axis cs:0.1,#1) -- (axis cs:4.9,#1);}
+
+\begin{document}%
+\setbox0\hbox{\loadquantiles}%
+\begin{tikzpicture}
+\begin{groupplot}[
+    group style={group size=4 by 1,horizontal sep=0.5cm},
+    width=6.1cm,height=7.6cm,
+    xmin=0.1,xmax=4.9,xtick={1,2,3,4},xticklabels={none,R,t,R+t},
+    grid=major,grid style={dashed,opacity=0.5},
+    tick label style={font=\small},label style={font=\small},title style={font=\small,align=center},
+    log ticks with fixed point]
+  \nextgroupplot[ymode=log,ymin=0.1,ymax=400,ylabel={gap in degrees (log scale)},
+                 title={Rotation gap, old\\(rotation fitted from the matches)\\uses $R$, $M$},
+                 legend to name=classlegend,legend columns=2,
+                 legend style={draw=none,font=\small,/tikz/every even column/.append style={column sep=0.6cm}},legend cell align=left]
+    \addlegendimage{area legend,draw=cneither,fill=cneither,fill opacity=0.18}
+    \addlegendentry{none: rotation and translation correct (\pairsof{neither} pairs)}
+    \addlegendimage{area legend,draw=crotation,fill=crotation,fill opacity=0.18}
+    \addlegendentry{R: only rotation wrong (\pairsof{rotation} pairs)}
+    \addlegendimage{area legend,draw=ctranslation,fill=ctranslation,fill opacity=0.18}
+    \addlegendentry{t: only translation wrong (\pairsof{translation} pairs)}
+    \addlegendimage{area legend,draw=cboth,fill=cboth,fill opacity=0.18}
+    \addlegendentry{R+t: both wrong (\pairsof{both} pairs)}
+    \addlegendimage{black!65,dashed,line width=1pt}
+    \addlegendentry{cutoff that defines ``wrong'': $2^\circ$ rotation, $5^\circ$ translation}
+    \panel{rotgapold}{1}{$^\circ$}\cutoff{2}
+  \nextgroupplot[ymode=log,ymin=0.1,ymax=400,yticklabels={},
+                 title={Rotation gap, new\\(surface directions from depth)\\uses $D$, $R$}]
+    \panel{rotgapnew}{1}{$^\circ$}\cutoff{2}
+  \nextgroupplot[ymode=log,ymin=0.1,ymax=400,yticklabels={},
+                 title={Translation gap\\(translation fitted from the matches)\\uses $t$, $M$}]
+    \panel{transgap}{1}{$^\circ$}\cutoff{5}
+  \nextgroupplot[ymin=0,ymax=1.12,ytick={0,0.25,0.5,0.75,1},yticklabel pos=right,ylabel={share of pixels whose depths agree},
+                 title={Dense depth agreement\\(depth and pose, no matches)\\uses $D$, $R$, $t$}]
+    \panel{denseagree}{2}{}
+\end{groupplot}
+\coordinate (middle) at ($(group c1r1.south west)!0.5!(group c4r1.south east)$);
+\node[anchor=south,font=\large\bfseries\boldmath] at ($(group c1r1.north west)!0.5!(group c4r1.north east)+(0,1.8cm)$)
+  {ETH3D, the \allpairs{} pairs whose matches are wrong};
+\node[anchor=north] at ($(middle)+(0,-0.75cm)$) {\pgfplotslegendfromname{classlegend}};
+\node[anchor=north,font=\small] at ($(middle)+(0,-2.55cm)$)
+  {Box: the middle half of the pairs. Thick line and number: the median. Whiskers: 5th to 95th percentile. Dots: 150 random pairs of each group.};
+\node[anchor=north,font=\small] at ($(middle)+(0,-3.05cm)$)
+  {``uses'' above a panel names what its feature is computed from: $D$ depth, $R$ rotation, $t$ translation, $M$ matches.};
+\node[anchor=north,font=\small] at ($(middle)+(0,-3.55cm)$)
+  {The four groups are the same in every panel and look only at rotation and translation; the depth may be correct or wrong in each group.};
+\node[anchor=north,font=\small] at ($(middle)+(0,-4.05cm)$)
+  {The new rotation gap needs two surface directions seen in both views. It exists for \available{rotgapnew}{neither}, \available{rotgapnew}{rotation},
+   \available{rotgapnew}{translation} and \available{rotgapnew}{both} of the pairs of the four groups, and only those pairs are drawn in its panel.};
+\end{tikzpicture}%
+\end{document}

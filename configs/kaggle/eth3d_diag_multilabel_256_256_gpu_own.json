@@ -1,0 +1,236 @@
+{
+ "account": "own",
+ "machine": "gpu_t4x2",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-eth3d-518-eval-tables"
+ ],
+ "kernel_sources": [
+  "georeflect-eth3d-518-evidence-normals-own"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 3 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 4 5 6 --device cuda"
+   },
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 7 8 9 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 10 11 12 --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 3 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 4 5 6 --device cuda"
+   },
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 7 8 9 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 10 11 12 --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 3 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 4 5 6 --device cuda"
+   },
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 7 8 9 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 10 11 12 --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 3 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 4 5 6 --device cuda"
+   },
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 7 8 9 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 10 11 12 --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 3 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 4 5 6 --device cuda"
+   },
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 7 8 9 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 10 11 12 --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 3 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 4 5 6 --device cuda"
+   },
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 7 8 9 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 10 11 12 --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_256_256__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cuda"
+   }
+  ]
+ ]
+}

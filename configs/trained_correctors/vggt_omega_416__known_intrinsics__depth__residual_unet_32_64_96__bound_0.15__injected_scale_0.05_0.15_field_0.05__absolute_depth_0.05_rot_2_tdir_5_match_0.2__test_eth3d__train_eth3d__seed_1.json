@@ -1,0 +1,45 @@
+{
+  "variable": "depth",
+  "corrector": "residual_unet",
+  "corrector_params": {
+    "channels": [
+      32,
+      64,
+      96
+    ],
+    "bound": 0.15,
+    "consistency_clamp": 1.0
+  },
+  "inputs": "vggt_omega_416__known_intrinsics__tau_vis_0.5__normals__88x128__log_ratio_step_0.0001",
+  "thresholds": {
+    "kind": "absolute",
+    "depth_abs_rel": 0.05,
+    "rotation_deg": 2.0,
+    "translation_direction_deg": 5.0,
+    "match_outlier_frac": 0.2
+  },
+  "injection": {
+    "min_log_scale": 0.05,
+    "max_log_scale": 0.15,
+    "max_field": 0.05,
+    "field_grid": 4,
+    "per_natural": 1.0
+  },
+  "splitter": "leave_one_scene_out_of_dataset",
+  "splitter_params": {
+    "test_dataset": "eth3d",
+    "train_datasets": [
+      "eth3d"
+    ],
+    "n_val_scenes": 2
+  },
+  "optimizer_params": {
+    "lr": 0.0003,
+    "weight_decay": 0.0001
+  },
+  "grad_clip_norm": 1.0,
+  "max_epochs": 100,
+  "patience": 15,
+  "batch_size": 32,
+  "seed": 1
+}

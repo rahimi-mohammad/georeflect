@@ -1,0 +1,170 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-eth3d-518-eval-tables"
+ ],
+ "kernel_sources": [
+  "georeflect-eth3d-518-diag-v2-seed-0-own"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 3 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 4 5 6 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 7 8 9 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 10 11 12 --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 3 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 4 5 6 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 7 8 9 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 10 11 12 --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 3 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 4 5 6 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 7 8 9 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 10 11 12 --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_1.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 0 1 2 3 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 4 5 6 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 7 8 9 --device cpu"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/train_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --out-root {OUT}/diagnoser_runs --fold 10 11 12 --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_only__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_2.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root {OUT}/diagnoser_runs --out-root {OUT}/diagnoser_eval --split test --device cpu"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/eval_diagnoser.py --config configs/diagnoser/vggt_1b__known_intrinsics__evidence_v2_context__single_fault_or_ambiguous__absolute_depth_0.05_rot_2_tdir_5_match_0.2__mlp_64_64__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --errors-roots /kaggle/input --evidence-roots /kaggle/input --run-root /kaggle/input --out-root {OUT}/diagnoser_eval_of_existing_checkpoints --split test --device cpu"
+   }
+  ]
+ ]
+}

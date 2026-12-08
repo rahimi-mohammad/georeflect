@@ -1,0 +1,80 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "kernel_sources": [
+  "georeflect-eth3d-518-vggt-omega-own"
+ ],
+ "dataset_sources": [
+  "georeflect-eth3d-518-scenes-and-vggt-outputs"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_v2_shard_0 --shard 0 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_v2_shard_1 --shard 1 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_v2_shard_2 --shard 2 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_v2_shard_3 --shard 3 --num-shards 4"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_normals_shard_0 --shard 0 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_normals_shard_1 --shard 1 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_normals_shard_2 --shard 2 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_normals_shard_3 --shard 3 --num-shards 4"
+   }
+  ]
+ ]
+}

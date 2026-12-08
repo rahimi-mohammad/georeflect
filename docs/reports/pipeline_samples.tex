@@ -1,0 +1,72 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,landscape,margin=0.55in]{geometry}
+\usepackage{graphicx,booktabs,amsmath,amssymb,xcolor,array}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\samplesdir}{../../outputs/kaggle/georeflect-pipeline-samples-own/out/report/pipeline_samples__eth3d_5__scannetpp_5__seed_0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\title{GeoReflect: ten input tuples followed through the pipeline}
+\author{Kaggle job \texttt{pipeline\_samples\_own}, config \texttt{configs/report/pipeline\_samples\_\_eth3d\_5\_\_scannetpp\_5\_\_seed\_0.json}}
+\date{2026-11-18}
+
+\begin{document}
+\maketitle
+
+\section*{What each page shows}
+
+Each sample is one tuple $I_{1:N}$ and follows it through every stage up to the diagnoser.
+
+\begin{enumerate}
+\item \textbf{Input $I_{1:N}$.} $N\in\{2,4,8\}$ images of one scene, resampled to 518 px wide, with known intrinsics $K$.
+  Every view overlaps another view of the tuple by at least 20\%.
+\item \textbf{Backbone output $G^{(0)}=(D,T,M)$.} Frozen VGGT-1B (fp16) returns a depth map $D_k$ and a pose $T_k$
+  (world to camera, world = view 1) for every view, and tracks $M$ queried on a 256-point grid in every view.
+  The matches of a pair $(i,j)$ are the tracks visible in both views (visibility $>0.5$).
+\item \textbf{Reference.} Depth $D^{\ast}$ (ETH3D: laser scan; ScanNet++: the scene mesh ray-cast into each DSLR frame)
+  and poses $T^{\ast}$. VGGT works up to scale, so one scale per tuple, $s=\operatorname{median}(D^{\ast}/D)$,
+  maps it to metres.
+\item \textbf{Errors and label, per pair $(i,j)$.} Depth: $\operatorname{AbsRel}_k=\operatorname{mean}|sD_k-D^{\ast}_k|/D^{\ast}_k$ per view.
+  Rotation: angle of $R_{ij}R_{ij}^{\ast\top}$, with $T_{ij}=T_jT_i^{-1}$.
+  Translation: angle between the directions of $t_{ij}$ and $t^{\ast}_{ij}$.
+  Matches: fraction whose end points are more than 4 px from the true correspondence.
+  A variable is \emph{wrong} above 5\% (depth, either view), $2^\circ$, $5^\circ$, 20\%.
+  The label is \emph{clean} if none is wrong, that variable if exactly one is, and \emph{ambiguous} if several are.
+\item \textbf{Evidence $r$, per pair.} Consistency checks computed from $(I, D, T, M)$ only, never from the reference.
+  The table shows seven of them:
+  \begin{itemize}
+  \item \emph{reproj}: median reprojection error of the matches through $D$ and $T$, in px;
+  \item \emph{epi}: median Sampson distance of the matches to the epipolar geometry of $T$, in px;
+  \item \emph{pose rot.}, \emph{pose dir.}: gap between VGGT's relative pose and the pose fitted to the matches alone (RANSAC);
+  \item \emph{PnP rot.}: gap between VGGT's rotation and the one PnP solves from one view's depth and the other's pixels (worse direction);
+  \item \emph{dense cons.}: fraction of pixels whose depth, moved through $T$, agrees with the other view's depth (worse direction);
+  \item \emph{photo NCC}: median patch correlation after warping one image into the other through $D$ and $T$ (worse direction).
+  \end{itemize}
+  The diagnoser sees these and the other evidence columns, plus tuple context: for each base feature, the medians over the other pairs of the tuple.
+\item \textbf{Diagnoser.} MLP 64--64 on the \texttt{evidence\_v2\_context} features, seed 0, predicting one of the six classes.
+  Every prediction comes from the round that held the pair's scene out of training:
+  ETH3D leave one scene out (13 rounds), ScanNet++ ten scene groups.
+  Macro-F1 over all held-out pairs: 0.51 (ETH3D), 0.44 (ScanNet++).
+\end{enumerate}
+
+\textbf{How to read a sample.}
+\begin{itemize}
+\item \textbf{First figure, one column per view.} Rows: the image; the reference depth $D^{\ast}$ (black = no reference);
+  VGGT's depth $sD$ on the same colour scale; the relative depth error, capped at 20\%.
+\item \textbf{Second figure.} Left: camera centres and viewing directions of the reference and of VGGT, seen from above in view 1's frame.
+  Right: the matches of the pair with the most wrong matches, 80 drawn at random, coloured by their true error.
+\item \textbf{Table, one row per pair.} \textbf{Bold}: the error is over its threshold.
+  \textcolor{red}{Red}: the diagnoser's prediction differs from the label.
+  $p$ is the probability the diagnoser gives its predicted class.
+\end{itemize}
+
+\textbf{Sampling.} Five tuples per dataset, drawn uniformly (seed 0) from all tuples with a held-out prediction:
+ETH3D from 3,792 tuples (13 scenes);
+ScanNet++ from the 40-tuples-per-scene set (6,000 tuples, 50 scenes).
+The 200-tuples-per-scene set is not used here, because its diagnoser is still running.
+
+\input{samples_summary.tex}
+
+\input{\samplesdir/samples.tex}
+
+\end{document}

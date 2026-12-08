@@ -1,0 +1,13 @@
+feature,ymin,ymax,groups
+reproj,0.1,1153.0,6
+vis,0.0,1.0,6
+epi,0.1,8.419,2
+cycle,0.1,141.8,2
+rotgap,0.1,287.3,4
+transgap,0.1,427.6,4
+scale,0.001,6.685,6
+shape,0.001,1.816,4
+pnprot,0.1,235.2,5
+dense,0.0,1.15,5
+photo,-0.3,1.05,5
+normals,0.1,47.94,4

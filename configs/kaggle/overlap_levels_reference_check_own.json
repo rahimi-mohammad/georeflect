@@ -1,0 +1,39 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-eth3d-518-scenes-and-vggt-outputs"
+ ],
+ "kernel_sources": [
+  "georeflect-scannetpp-518-prep-own-wave1",
+  "georeflect-scannetpp-518-prep-own-wave2",
+  "georeflect-usegeo-prep-own"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/check_reference_agreement.py --tuples configs/tuples/eth3d_width_518__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --data-roots /kaggle/input --out-root {OUT}/reference_check --pairs-per-scene 8 --min-overlap 0.3 --seed 0"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/check_reference_agreement.py --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --data-roots /kaggle/input --out-root {OUT}/reference_check --pairs-per-scene 8 --min-overlap 0.3 --seed 0"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/check_reference_agreement.py --tuples configs/tuples/usegeo_width_518__intrinsics_orientation_file__depth_range__rotation_omega_phi_kappa__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --data-roots /kaggle/input --out-root {OUT}/reference_check --pairs-per-scene 8 --min-overlap 0.3 --seed 0"
+   }
+  ]
+ ]
+}

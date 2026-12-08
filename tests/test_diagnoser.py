@@ -25,7 +25,8 @@ def _cfg(**kw):
     return DiagnoserConfig(**{**base, **kw})
 
 
-def _pairs(n_per_scene=500, scenes=4, seed=0):
+# New - 2026-11-19: the error and evidence tables before the join, as the scripts read them from disk
+def _tables(n_per_scene=500, scenes=4, seed=0):
     # each fault leaves its trace in one evidence feature
     rng = np.random.default_rng(seed)
     n = n_per_scene * scenes
@@ -46,7 +47,11 @@ def _pairs(n_per_scene=500, scenes=4, seed=0):
                              "scale_log_ratio_i": depth + noise(0.01), "scale_log_ratio_j": noise(0.01),
                              "cycle_rotation_median_deg": np.nan, "depth_conf_median_i": noise(), "depth_conf_median_j": noise(),
                              "valid_reproj": 1, "valid_vis": 1, "valid_epi": 1, "valid_pose": 1, "valid_scale": 1, "valid_cycle": 0})
-    return join_tables(errors, evidence)
+    return errors, evidence
+
+
+def _pairs(n_per_scene=500, scenes=4, seed=0):
+    return join_tables(*_tables(n_per_scene, scenes, seed))
 
 
 def test_labels_are_actions():
@@ -116,3 +121,29 @@ def test_noise_features_do_not_learn():
 def test_missing_checkpoint_is_reported(tmp_path):
     with pytest.raises(FileNotFoundError, match="train_diagnoser"):
         load_checkpoint(str(tmp_path / "nope.pt"), "cpu")
+
+
+# New - 2026-12-05: class-imbalance weighting and focal loss of the multilabel diagnoser, and the feature-ablation sets
+def test_positive_weight_is_negatives_over_positives():
+    from georeflect.diagnoser.variants import FAULT_WEIGHTINGS
+    w = FAULT_WEIGHTINGS["negatives_over_positives"](np.array([10, 0, 50]), 100)
+    assert np.allclose(w, [9.0, 1.0, 1.0])
+
+
+def test_focal_loss_reduces_to_bce_and_downweights_easy_pairs():
+    from georeflect.diagnoser.variants import FAULT_LOSSES
+    logits, target = torch.tensor([[3.0, -2.0], [0.2, 0.1]]), torch.tensor([[1.0, 0.0], [0.0, 1.0]])
+    ones = torch.ones(2)
+    bce = FAULT_LOSSES["bce"](ones)(logits, target)
+    assert torch.isclose(FAULT_LOSSES["focal"](ones, gamma=0.0)(logits, target), bce)
+    assert FAULT_LOSSES["focal"](ones, gamma=2.0)(logits, target) < bce
+
+
+def test_ablation_sets_drop_one_group_and_its_context():
+    full = set(FEATURE_SETS["evidence_v2_context"])
+    for g in ("evidence", "shape", "pnp", "dense", "photo"):
+        part = set(FEATURE_SETS[f"evidence_v2_context_minus_{g}"])
+        assert part < full and not any(c.startswith(f"valid_{g}") for c in part if g != "evidence")
+    assert "pose_rotation_gap_deg" not in FEATURE_SETS["evidence_v2_context_minus_evidence"]
+    assert "ctx_tuple_pose_rotation_gap_deg_median" not in FEATURE_SETS["evidence_v2_context_minus_evidence"]
+    assert "pose_rotation_gap_deg" in FEATURE_SETS["evidence_v2_context_minus_shape"]

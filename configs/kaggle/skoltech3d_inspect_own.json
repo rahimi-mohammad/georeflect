@@ -1,0 +1,22 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": true,
+ "pip": [],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/fetch_zip_members.py --url https://storage.yandexcloud.net/skoltech3d/dataset.all.calibration.zip --patterns dataset/calibration/tis_right/rgb/.* dataset/(dragon|amber_vase)/tis_right/rgb/images\\.txt --out-root {OUT}/raw --max-members 20"
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/fetch_zip_members.py --url https://storage.yandexcloud.net/skoltech3d/addons.all.proj_depth.stl.clean_rec@tis_right.undist.zip --patterns addons/(dragon|amber_vase)/proj_depth/stl\\.clean_rec@tis_right\\.undist/00(00|01|50)\\.png --out-root {OUT}/raw --max-members 20"
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/fetch_zip_members.py --url https://storage.yandexcloud.net/skoltech3d/dataset.dragon.tis_right.rgb.undistorted.zip --patterns dataset/dragon/tis_right/rgb/undistorted/ambient@best/00(00|01|50)\\.png --out-root {OUT}/raw --max-members 20"
+   }
+  ]
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "account": "friend2",
+ "machine": "gpu_t4x2",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-eth3d-518-corrector-inputs"
+ ],
+ "kernel_sources": [],
+ "steps": [
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/train_corrector.py --configs configs/trained_correctors/vggt_1b__known_intrinsics__depth__photometric_unet_32_64_96__bound_0.15__ssim_0.85__smoothness_0.01__size_0.05__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --inputs-roots /kaggle/input --out-root {OUT}/corrector_runs --folds 8 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "cmd": "scripts/train_corrector.py --configs configs/trained_correctors/vggt_1b__known_intrinsics__depth__photometric_unet_32_64_96__bound_0.15__ssim_0.85__smoothness_0.01__size_0.05__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --inputs-roots /kaggle/input --out-root {OUT}/corrector_runs --folds 9 --device cuda"
+   }
+  ]
+ ]
+}

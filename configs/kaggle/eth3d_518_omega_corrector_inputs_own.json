@@ -1,0 +1,44 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-eth3d-518-scenes-and-vggt-outputs"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/build_corrector_inputs.py --config configs/corrector_inputs/vggt_omega_416__known_intrinsics__tau_vis_0.5__normals__88x128__log_ratio_step_0.0001.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrector_inputs --shard 0 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/build_corrector_inputs.py --config configs/corrector_inputs/vggt_omega_416__known_intrinsics__tau_vis_0.5__normals__88x128__log_ratio_step_0.0001.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrector_inputs --shard 1 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/build_corrector_inputs.py --config configs/corrector_inputs/vggt_omega_416__known_intrinsics__tau_vis_0.5__normals__88x128__log_ratio_step_0.0001.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrector_inputs --shard 2 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/build_corrector_inputs.py --config configs/corrector_inputs/vggt_omega_416__known_intrinsics__tau_vis_0.5__normals__88x128__log_ratio_step_0.0001.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrector_inputs --shard 3 --num-shards 4"
+   }
+  ]
+ ],
+ "kernel_sources": [
+  "georeflect-eth3d-518-vggt-omega-own"
+ ]
+}

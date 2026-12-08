@@ -1,0 +1,50 @@
+{
+  "variable": "rotation",
+  "corrector": "weighted_step",
+  "corrector_params": {
+    "width": 128,
+    "blocks": 6,
+    "max_matches": 512,
+    "iterations": 3,
+    "damping_init_log_rotation": 4.0,
+    "damping_init_log_translation": 0.5,
+    "direction_weight_init_log": 3.0,
+    "equal_weights_damping": 0.001,
+    "bound_deg": 5.0,
+    "other_bound_deg": 30.0,
+    "diagnosis_inputs": true
+  },
+  "inputs": "vggt_omega_416__known_intrinsics__tau_vis_0.5__normals__88x128__log_ratio_step_0.0001",
+  "thresholds": {
+    "kind": "absolute",
+    "depth_abs_rel": 0.05,
+    "rotation_deg": 2.0,
+    "translation_direction_deg": 5.0,
+    "match_outlier_frac": 0.2
+  },
+  "injection": {},
+  "splitter": "leave_one_scene_out_of_dataset",
+  "splitter_params": {
+    "test_dataset": "eth3d",
+    "train_datasets": [
+      "eth3d"
+    ],
+    "n_val_scenes": 2
+  },
+  "optimizer_params": {
+    "lr": 0.0003,
+    "weight_decay": 0.0001
+  },
+  "grad_clip_norm": 1.0,
+  "max_epochs": 100,
+  "patience": 15,
+  "batch_size": 128,
+  "seed": 0,
+  "switch": "diagnoser_flags",
+  "diagnosis": {
+    "diagnoser": "vggt_omega_416__known_intrinsics__evidence_and_normals__evidence_v2_context__fault_flags__absolute_depth_0.05_rot_2_tdir_5_match_0.2__multilabel_mlp_64_64__flag_at_0.5__test_eth3d__train_eth3d__seed_0",
+    "view_reduction": "median",
+    "view_flag_at": 0.5
+  },
+  "init_from": "vggt_omega_416__known_intrinsics__rotation__weighted_step_128x6__bound_5deg__injected_2_7deg__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0"
+}

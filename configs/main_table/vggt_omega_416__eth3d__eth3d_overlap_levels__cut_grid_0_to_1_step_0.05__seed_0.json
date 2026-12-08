@@ -1,0 +1,98 @@
+{
+  "cut_grid": {
+    "start": 0.0,
+    "stop": 1.0,
+    "step": 0.05
+  },
+  "datasets": [
+    {
+      "name": "eth3d",
+      "tuples": "eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0",
+      "runs": {
+        "reference_trained": {
+          "kaggle_output": "georeflect-eth3d-518-omega-stage-1-seed-0-friend",
+          "pipeline": "everywhere__gate_reads_evidence_and_diagnosis__gate_mlp_16__calibration_scenes_0.2__max_risk_0.1__seed_0__diagnosis_vggt_omega_416__multilabel_mlp_64_64_with_normals__test_eth3d__train_eth3d__seed_0__view_median_0.5"
+        },
+        "diagnoser_trained": {
+          "kaggle_output": "georeflect-eth3d-518-omega-stage-2-seed-0-friend",
+          "pipeline": "everywhere__gate_reads_evidence_and_diagnosis__gate_mlp_16__calibration_scenes_0.2__max_risk_0.1__seed_0__diagnosis_vggt_omega_416__multilabel_mlp_64_64_with_normals__test_eth3d__train_eth3d__seed_0__view_median_0.5"
+        }
+      }
+    },
+    {
+      "name": "eth3d_overlap_levels",
+      "tuples": "eth3d_width_518__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__2000_pairs_each__seed_0",
+      "runs": {
+        "reference_trained": {
+          "kaggle_output": "georeflect-eth3d-levels-gates-1-own",
+          "pipeline": "everywhere__gate_reads_evidence_and_diagnosis__gate_mlp_16__calibration_scenes_0.2__max_risk_0.1__seed_0__diagnosis_vggt_omega_416__multilabel_mlp_64_64_with_normals__test_eth3d__train_eth3d__seed_0__view_median_0.5"
+        },
+        "diagnoser_trained": {
+          "kaggle_output": "georeflect-eth3d-levels-gates-2-own",
+          "pipeline": "everywhere__gate_reads_evidence_and_diagnosis__gate_mlp_16__calibration_scenes_0.2__max_risk_0.1__seed_0__diagnosis_vggt_omega_416__multilabel_mlp_64_64_with_normals__test_eth3d__train_eth3d__seed_0__view_median_0.5"
+        }
+      }
+    }
+  ],
+  "rows": [
+    {
+      "name": "frozen_vggt",
+      "label": "Frozen VGGT",
+      "group": "main",
+      "run": "reference_trained",
+      "rule": "unedited",
+      "rule_params": {}
+    },
+    {
+      "name": "ours",
+      "label": "Ours",
+      "group": "main",
+      "run": "diagnoser_trained",
+      "rule": "chosen_cut",
+      "rule_params": {}
+    },
+    {
+      "name": "upper_bound",
+      "label": "Upper bound",
+      "group": "main",
+      "run": "reference_trained",
+      "rule": "true_labels",
+      "rule_params": {}
+    },
+    {
+      "name": "match_corrector_alone",
+      "label": "Match corrector alone",
+      "group": "ablation",
+      "run": "reference_trained",
+      "rule": "fixed_cut",
+      "rule_params": {
+        "cut": {
+          "match": 0.0
+        }
+      }
+    },
+    {
+      "name": "cut_0.5_for_every_variable",
+      "label": "All thresholds at 0.5",
+      "group": "ablation",
+      "run": "diagnoser_trained",
+      "rule": "fixed_cut",
+      "rule_params": {
+        "cut": {
+          "match": 0.5,
+          "rotation": 0.5,
+          "translation": 0.5,
+          "depth": 0.5
+        }
+      }
+    },
+    {
+      "name": "gates_on_every_item",
+      "label": "Gates instead of thresholds",
+      "group": "ablation",
+      "run": "diagnoser_trained",
+      "rule": "gates",
+      "rule_params": {}
+    }
+  ]
+}

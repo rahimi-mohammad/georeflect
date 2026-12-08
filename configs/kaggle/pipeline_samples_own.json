@@ -1,0 +1,23 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-eth3d-518-scenes-and-vggt-outputs",
+  "georeflect-eth3d-518-eval-tables",
+  "georeflect-scannetpp-518-eval-tables"
+ ],
+ "kernel_sources": [
+  "georeflect-scannetpp-518-prep-own-wave1",
+  "georeflect-scannetpp-518-prep-own-wave2",
+  "georeflect-scannetpp-518-vggt-own-shards-0-1-of-4",
+  "georeflect-scannetpp-518-vggt-own-shards-2-3-of-4",
+  "georeflect-eth3d-518-diag-v2-seed-0-own",
+  "georeflect-spp-518-diag-v2-seed-0-own"
+ ],
+ "steps": [
+  [{"gpu": null, "cmd": "scripts/run_tests.py"}],
+  [{"gpu": null, "cmd": "scripts/report_pipeline_samples.py --config configs/report/pipeline_samples__eth3d_5__scannetpp_5__seed_0.json --roots /kaggle/input --out-root {OUT}/report"}]
+ ]
+}

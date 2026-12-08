@@ -1,0 +1,5 @@
+variable,rounds,train_rows_median,val_rows_min,epochs_run_median,epochs_run_max,best_epoch_median,seconds_total,parameters
+depth,10,4979.5,229,24.5,35,8.5,4978.6,438465
+match,10,48667.0,5961,22.5,33,6.5,7433.4,202753
+rotation,10,4289.0,201,19.0,28,3.0,752.7,269572
+translation,10,7538.5,432,31.5,48,15.5,2122.0,269572

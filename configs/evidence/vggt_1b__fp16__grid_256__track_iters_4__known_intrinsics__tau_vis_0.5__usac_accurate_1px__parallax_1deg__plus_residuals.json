@@ -1,0 +1,23 @@
+{
+  "backbone": "vggt_1b__fp16__grid_256__track_iters_4",
+  "intrinsics": "known",
+  "tau_vis": 0.5,
+  "min_matches": 15,
+  "reproj_inlier_px": 2.0,
+  "ransac_method": "usac_accurate",
+  "ransac_threshold_px": 1.0,
+  "ransac_confidence": 0.999,
+  "min_parallax_deg": 1.0,
+  "vis_depth_rel_tol": 0.05,
+  "reference_depth_rel_tol": 0.05,
+  "seed": 0,
+  "extra_groups": [
+    "residuals"
+  ],
+  "group_params": {
+    "residuals": {
+      "min_baseline_depth_ratio": 0.00001,
+      "min_split_error_px": 0.1
+    }
+  }
+}

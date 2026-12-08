@@ -1,0 +1,149 @@
+{
+ "written": "2026-11-20",
+ "script": "extract_cansu_evidence.py (session scratchpad)",
+ "seed": 0,
+ "code_revision": "c45669e-dirty",
+ "source": {
+  "features": "Cansu files/GeoReflect_results/vggt_aa2b09bba872/diagnosis_features.csv",
+  "predictions": "Cansu files/GeoReflect_results/vggt_aa2b09bba872/test_predictions.csv",
+  "ground_truth_pose": "Cansu files/GeoReflect_results/frozen_vggt_gt_pose_before_georeflect/pose_gt_per_group.csv"
+ },
+ "dataset": "ScanNet++, 50 scenes, 60 frames per scene, 1,498 usable groups of 3 consecutive frames, 37 samples per group",
+ "image_diagonal_px": 625.159179729451,
+ "natural_cutoffs": {
+  "rotation_deg": 2.0,
+  "translation_direction_deg": 5.0
+ },
+ "pose_error_definition": "median over the 3 pairs of a group, against the ScanNet++ poses (recomputed for 20 groups: exact match)",
+ "ranking": "chance that the feature is more extreme for a faulty sample than for a fault-free one; best statistic of the family; 0.5 is a coin flip",
+ "injected_ranges": {
+  "mild": "depth 3-10% (log), rotation 0.5-2 deg, translation 3-10% of the baseline, 5-15% of the tracks of one view",
+  "moderate": "depth 10-25%, rotation 2-5 deg, translation 10-25%, 20-40% of the tracks",
+  "severe": "depth 25-60%, rotation 5-12 deg, translation 25-60%, 45-75% of the tracks"
+ },
+ "natural": {
+  "groups": 1498,
+  "rotation_wrong_share": 0.24699599465954605,
+  "translation_wrong_share": 0.44058744993324434,
+  "either_share": 0.5160213618157543,
+  "states": {
+   "neither": 725,
+   "translation": 403,
+   "both": 257,
+   "rotation": 113
+  },
+  "rotation_error_median_deg": 0.9931525646524667,
+  "translation_direction_error_median_deg": 4.173199432510373,
+  "rotation_gap_typical_distance_from_true_error_deg": 1.0895110003017108,
+  "translation_gap_typical_distance_from_true_error_deg": 3.4126832575993493,
+  "rotation_gap_by_inlier_share": [
+   {
+    "inlier_share_from": 0.128,
+    "inlier_share_to": 0.494,
+    "groups": 300,
+    "rotation_wrong": 199,
+    "rotation_gap_median_rotation_correct": 4.226835813016953,
+    "translation_gap_median_translation_correct": 7.517257858738422
+   },
+   {
+    "inlier_share_from": 0.494,
+    "inlier_share_to": 0.642,
+    "groups": 299,
+    "rotation_wrong": 88,
+    "rotation_gap_median_rotation_correct": 2.372992959778525,
+    "translation_gap_median_translation_correct": 4.009107266181023
+   },
+   {
+    "inlier_share_from": 0.642,
+    "inlier_share_to": 0.742,
+    "groups": 299,
+    "rotation_wrong": 41,
+    "rotation_gap_median_rotation_correct": 1.7541482129455312,
+    "translation_gap_median_translation_correct": 3.429577938418825
+   },
+   {
+    "inlier_share_from": 0.742,
+    "inlier_share_to": 0.833,
+    "groups": 301,
+    "rotation_wrong": 25,
+    "rotation_gap_median_rotation_correct": 1.2970318140682446,
+    "translation_gap_median_translation_correct": 3.349330888322032
+   },
+   {
+    "inlier_share_from": 0.833,
+    "inlier_share_to": 0.988,
+    "groups": 297,
+    "rotation_wrong": 16,
+    "rotation_gap_median_rotation_correct": 0.9872177319165957,
+    "translation_gap_median_translation_correct": 2.99927004531942
+   }
+  ]
+ },
+ "classifier": {
+  "test_samples": 11100,
+  "accuracy": 0.5936036036036036,
+  "unmodified_named_correctly": 0.29,
+  "share_of_clean_answers_that_are_unmodified": 0.08787878787878788,
+  "named_correctly": {
+   "depth": {
+    "mild": 0.3967,
+    "moderate": 0.5889,
+    "severe": 0.6833
+   },
+   "rotation": {
+    "mild": 0.4167,
+    "moderate": 0.67,
+    "severe": 0.8244
+   },
+   "translation": {
+    "mild": 0.2844,
+    "moderate": 0.4911,
+    "severe": 0.6767
+   },
+   "match": {
+    "mild": 0.4611,
+    "moderate": 0.8056,
+    "severe": 0.9256
+   }
+  },
+  "answered_clean": {
+   "depth": {
+    "mild": 0.1578,
+    "moderate": 0.0833,
+    "severe": 0.0622
+   },
+   "rotation": {
+    "mild": 0.1378,
+    "moderate": 0.0444,
+    "severe": 0.0133
+   },
+   "translation": {
+    "mild": 0.1767,
+    "moderate": 0.0722,
+    "severe": 0.0344
+   },
+   "match": {
+    "mild": 0.1822,
+    "moderate": 0.0322,
+    "severe": 0.0067
+   }
+  }
+ },
+ "transfer_to_natural_pose_faults": {
+  "unmodified_test_groups": 300,
+  "natural_rotation_wrong": 55,
+  "natural_translation_wrong": 140,
+  "classifier_p_rotation_ranks_natural_rotation": 0.5844897959183674,
+  "classifier_p_translation_ranks_natural_translation": 0.6377678571428571,
+  "classifier_not_clean_ranks_any_natural_pose_fault": 0.6101190476190477,
+  "rotation_gap_ranks_natural_rotation_same_groups": 0.7557536960829142,
+  "translation_gap_ranks_natural_translation_same_groups": 0.7879562043795622,
+  "answers_on_unmodified": {
+   "clean": 87,
+   "match": 59,
+   "depth": 57,
+   "rotation": 55,
+   "translation": 42
+  }
+ }
+}

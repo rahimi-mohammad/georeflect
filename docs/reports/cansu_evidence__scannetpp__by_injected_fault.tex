@@ -1,0 +1,116 @@
+\documentclass[10pt,border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc}
+\pgfplotsset{compat=1.18}
+\usepackage{csvsimple}
+\usepackage{xfp}
+
+% New - 2026-11-20: every number is read from the two tables next to this file (see cansu_evidence__scannetpp__meta.json)
+\newcommand{\loadtables}{%
+  \csvreader{cansu_evidence__scannetpp__injected_quantiles.csv}%
+    {feature=\cF,class=\cC,position=\cX,p5=\cPa,p25=\cPb,p50=\cPc,p75=\cPd,p95=\cPe,samples=\cN,median=\cM}{%
+    \expandafter\xdef\csname q@\cF @\cC @p5\endcsname{\cPa}%
+    \expandafter\xdef\csname q@\cF @\cC @p25\endcsname{\cPb}%
+    \expandafter\xdef\csname q@\cF @\cC @p50\endcsname{\cPc}%
+    \expandafter\xdef\csname q@\cF @\cC @p75\endcsname{\cPd}%
+    \expandafter\xdef\csname q@\cF @\cC @p95\endcsname{\cPe}%
+    \expandafter\xdef\csname q@\cF @\cC @median\endcsname{\cM}%
+    \expandafter\xdef\csname q@\cF @\cC @samples\endcsname{\cN}%
+    \expandafter\xdef\csname q@\cF @\cC @position\endcsname{\cX}}%
+  \csvreader{cansu_evidence__scannetpp__injected_panels.csv}{feature=\cF,ymin=\cLo,ymax=\cHi}{%
+    \expandafter\xdef\csname lo@\cF\endcsname{\cLo}\expandafter\xdef\csname hi@\cF\endcsname{\cHi}}}
+\newcommand{\q}[3]{\csname q@#1@#2@#3\endcsname}
+\newcommand{\lo}[1]{\csname lo@#1\endcsname}
+\newcommand{\hi}[1]{\csname hi@#1\endcsname}
+\newcommand{\samplesof}[1]{\pgfmathprintnumber[fixed,precision=0]{\q{reproj}{#1}{samples}}}
+
+\definecolor{cnone}{RGB}{125,125,125}
+\definecolor{cdepth}{RGB}{0,114,178}
+\definecolor{crotation}{RGB}{213,94,0}
+\definecolor{ctranslation}{RGB}{0,158,115}
+\definecolor{cmatch}{RGB}{204,121,167}
+\newcommand{\halfbox}{0.23}
+
+% 1. one box: quartiles, median, whiskers at the 5th and 95th percentile, 2. its median as a number
+\newcommand{\onebox}[4]{% feature, class, colour, fill opacity
+  \draw[#3,line width=0.7pt] (axis cs:\q{#1}{#2}{position},\q{#1}{#2}{p5}) -- (axis cs:\q{#1}{#2}{position},\q{#1}{#2}{p25})
+                             (axis cs:\q{#1}{#2}{position},\q{#1}{#2}{p75}) -- (axis cs:\q{#1}{#2}{position},\q{#1}{#2}{p95});
+  \draw[#3,line width=0.7pt,fill=#3,fill opacity=#4] (axis cs:\fpeval{\q{#1}{#2}{position}-\halfbox},\q{#1}{#2}{p25})
+                             rectangle (axis cs:\fpeval{\q{#1}{#2}{position}+\halfbox},\q{#1}{#2}{p75});
+  \draw[#3,line width=2pt] (axis cs:\fpeval{\q{#1}{#2}{position}-\halfbox},\q{#1}{#2}{p50}) -- (axis cs:\fpeval{\q{#1}{#2}{position}+\halfbox},\q{#1}{#2}{p50});}
+\newcommand{\medianlabel}[3]{% feature, class, decimals
+  \node[font=\scriptsize,anchor=south,inner sep=1.5pt] at (axis cs:\q{#1}{#2}{position},\q{#1}{#2}{p95})
+    {\edef\medianvalue{\q{#1}{#2}{median}}\pgfmathprintnumber[fixed,fixed zerofill,precision=#3]{\medianvalue}};}
+\newcommand{\fault}[3]{% feature, fault, decimals
+  \onebox{#1}{#2mild}{c#2}{0.06}\onebox{#1}{#2moderate}{c#2}{0.28}\onebox{#1}{#2severe}{c#2}{0.6}\medianlabel{#1}{#2severe}{#3}}
+\newcommand{\panel}[2]{% feature, decimals
+  \draw[cnone,densely dotted,line width=0.8pt] (axis cs:0.3,\q{#1}{clean}{p50}) -- (axis cs:11.1,\q{#1}{clean}{p50});
+  \onebox{#1}{clean}{cnone}{0.18}\medianlabel{#1}{clean}{#2}
+  \fault{#1}{depth}{#2}\fault{#1}{rotation}{#2}\fault{#1}{translation}{#2}\fault{#1}{match}{#2}}
+\pgfplotsset{yrange/.style={/pgfplots/ymin=\lo{#1},/pgfplots/ymax=\hi{#1}}}
+
+\begin{document}%
+\setbox0\hbox{\loadtables}%
+\begin{tikzpicture}
+\begin{groupplot}[
+    group style={group size=4 by 3,horizontal sep=1.3cm,vertical sep=1.75cm},
+    width=7.6cm,height=5.0cm,
+    xmin=0.3,xmax=11.1,xtick={1,3.0,5.2,7.4,9.6},xticklabels={none,D,R,t,M},
+    grid=major,grid style={dashed,opacity=0.5},
+    tick label style={font=\footnotesize},title style={font=\small,align=center},
+    log ticks with fixed point]
+  \nextgroupplot[ymode=log,yrange=reproj,title={Reprojection error\\(px) uses $D$, $R$, $t$, $M$},
+                 legend to name=faultlegend,legend columns=3,
+                 legend style={draw=none,font=\small,/tikz/every even column/.append style={column sep=0.6cm}},legend cell align=left]
+    \addlegendimage{area legend,draw=cnone,fill=cnone,fill opacity=0.18}
+    \addlegendentry{none: the VGGT output as it is (\samplesof{clean} groups)}
+    \addlegendimage{area legend,draw=cdepth,fill=cdepth,fill opacity=0.28}
+    \addlegendentry{D: depth of one view scaled, on a patch or everywhere}
+    \addlegendimage{area legend,draw=crotation,fill=crotation,fill opacity=0.28}
+    \addlegendentry{R: one camera turned, its centre kept}
+    \addlegendimage{area legend,draw=ctranslation,fill=ctranslation,fill opacity=0.28}
+    \addlegendentry{t: the centre of one camera moved}
+    \addlegendimage{area legend,draw=cmatch,fill=cmatch,fill opacity=0.28}
+    \addlegendentry{M: part of the tracks of one view shuffled or displaced}
+    \addlegendimage{cnone,densely dotted,line width=0.8pt}
+    \addlegendentry{median without an injected fault}
+    \panel{reproj}{1}
+  \nextgroupplot[ymode=log,yrange=along,title={Error along the epipolar line\\(px) uses $D$, $R$, $t$, $M$}]
+    \panel{along}{1}
+  \nextgroupplot[ymode=log,yrange=across,title={Error across the epipolar line\\(px) uses $R$, $t$, $M$}]
+    \panel{across}{1}
+  \nextgroupplot[yrange=acrossfrac,title={Share of the error that is across the line\\(share) uses $D$, $R$, $t$, $M$}]
+    \panel{acrossfrac}{2}
+  \nextgroupplot[ymode=log,yrange=epi,title={Epipolar error against the VGGT pose\\(px) uses $R$, $t$, $M$}]
+    \panel{epi}{1}
+  \nextgroupplot[ymode=log,yrange=depthratio,title={Depth disagreement at the matches\\(log ratio) uses $D$, $R$, $t$, $M$}]
+    \panel{depthratio}{3}
+  \nextgroupplot[ymode=log,yrange=rotgap,title={Rotation gap\\(deg) uses $R$, $M$}]
+    \panel{rotgap}{1}
+  \nextgroupplot[ymode=log,yrange=transgap,title={Translation gap\\(deg) uses $R$, $t$, $M$}]
+    \panel{transgap}{1}
+  \nextgroupplot[yrange=inlier,title={Inlier share of the matches\\(share) uses $M$}]
+    \panel{inlier}{2}
+  \nextgroupplot[yrange=outlier,title={Reprojections off by more than 3 px\\(share) uses $D$, $R$, $t$, $M$}]
+    \panel{outlier}{2}
+  \nextgroupplot[ymode=log,yrange=rotonly,title={Residual after undoing the rotation only\\(px) uses $R$, $M$}]
+    \panel{rotonly}{0}
+  \nextgroupplot[ymode=log,yrange=parallax,title={Parallax angle\\(deg) uses $R$, $M$}]
+    \panel{parallax}{0}
+\end{groupplot}
+\coordinate (middle) at ($(group c1r3.south west)!0.5!(group c4r3.south east)$);
+\node[anchor=south,font=\large\bfseries] at ($(group c1r1.north west)!0.5!(group c4r1.north east)+(0,1.35cm)$)
+  {ScanNet++, teammate's evidence features: the VGGT output as it is, against one injected fault};
+\node[anchor=north] at ($(middle)+(0,-0.75cm)$) {\pgfplotslegendfromname{faultlegend}};
+\node[anchor=north,font=\small,align=center] at ($(middle)+(0,-2.1cm)$)
+  {Three boxes per fault, light to dark: mild, moderate, severe (\samplesof{depthmild} samples each).
+   Depth scaled by 3--10, 10--25, 25--60\,\%. Rotation of 0.5--2, 2--5, 5--12$^\circ$.\\
+   Camera centre moved by 3--10, 10--25, 25--60\,\% of the baseline. Tracks changed: 5--15, 20--40, 45--75\,\% of the tracks of one view.
+   $D$ = depth, $R$ = rotation, $t$ = translation, $M$ = matches.\\
+   Each sample is a group of 3 views and each value is the median over its pairs and tracks. Pixel values are for the 350$\times$518 image.\\
+   Box: the middle half of the samples. Thick line: the median. Number: the median without a fault and with the severe fault. Whiskers: 5th to 95th percentile.};
+\end{tikzpicture}%
+\end{document}

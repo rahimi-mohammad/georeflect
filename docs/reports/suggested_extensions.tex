@@ -1,0 +1,374 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,array,caption,amsmath}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\makeatletter\newcommand{\rowsfrom}[1]{\@@input #1 }\makeatother
+% New - 2026-12-05: table rows are written by outputs/scripts/suggestions_latex.py from outputs/reports
+
+\title{Extensions of GeoReflect tried on 5 December 2026: inputs and losses of the diagnoser, ensemble and self-supervised
+correctors, failure analysis, and transfer to new datasets}
+\author{GeoReflect}
+\date{5 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Numerical results}
+
+\subsection{Experimental setup}
+
+GeoReflect keeps a feed-forward reconstruction model frozen and checks its output for pairs of images. The model returns a depth
+map and a camera pose for every image, and matches, which are pairs of pixels in the two images that show the same surface
+point. Two models are used: VGGT-1B and VGGT-$\Omega$; VGGT-$\Omega$ returns no matches, so the matches of VGGT-1B are used with
+it. Four quantities of a pair are checked against the reference of the dataset: the rotation between the two cameras, the
+direction of the translation between them, the depth, and the matches. A quantity has a fault when its error exceeds a cutoff:
+$2^\circ$ for the rotation, $5^\circ$ for the translation direction, 5\,\% mean relative depth error for the depth, and 20\,\% of
+matches more than 4 pixels from their true position for the matches. A pair is fault-free when none of its four quantities has
+a fault.
+
+The evidence consists of 118 numbers per pair that the method computes from the output of the model alone, without the
+reference. They fall into groups: the base evidence (18 numbers, such as the angle between the predicted rotation and the
+rotation that the matches alone give), a shape group, a group that solves for the pose from matches and depth (PnP), a dense
+group that compares the depth maps of the views, a photometric group that compares the colours of the views, a group of normal
+vectors of the surfaces, and the tuple context, which summarises the evidence of the other pairs in the same group of images.
+The diagnoser is a neural network with two hidden layers of 64 units that reads the evidence and returns for every pair the
+probability that each quantity has a fault. It flags a quantity when this probability reaches 0.5, unless stated otherwise.
+
+The diagnoser is evaluated on VGGT-1B with ETH3D (38,476 pairs from groups of two, four and eight images) and ScanNet++ (60,843
+pairs). On ETH3D, every scene is held out once, which gives 13 rounds; in each round, ten scenes train the network, two scenes
+choose the training epoch, and the held-out scene tests it. ScanNet++ uses ten rounds over groups of scenes. Every diagnoser is
+trained with the random seeds 0, 1 and 2, and the tables give the mean over the seeds. The quality of a diagnoser for one fault
+is measured on the held-out pairs by four numbers. The recall is the share of the faulty pairs that it flags. The F1 score is
+the harmonic mean of the recall and the precision, which is the share of the flagged pairs that are faulty. The average
+precision (AP) is the area under the curve of precision against recall over all thresholds, and the AUROC is the probability
+that a faulty pair receives a higher probability than a fault-free pair. AP and AUROC do not depend on the threshold, while the
+recall and the F1 score do.
+
+Each quantity has a corrector, a small network that edits that quantity of a pair: the match corrector removes matches, the
+rotation and translation correctors move the camera by at most $5^\circ$ and $15^\circ$, and the depth corrector multiplies the
+depth of every pixel by a factor between 0.86 and 1.16. A gate is a small network that scores each edit; an edit is kept only
+when its score reaches a threshold, chosen on held-out scenes so that at most 10\,\% of the kept edits raise the error. The
+correctors run on every pair, on the pairs for which the diagnoser flags their quantity, or on the pairs whose quantity has a
+fault according to the reference; the last choice uses the reference and only shows what perfect fault labels would allow.
+
+Part of the experiments use the 4,344 ETH3D pairs of the overlap study, which have 5--15, 15--35, 40--60, 65--85 or 85--100\,\%
+overlap, with VGGT-$\Omega$ and the diagnoser and correctors retrained on them in 13 rounds. The overlap of two images is the
+share of the pixels of one image that the other image also sees, according to the reference.
+
+The self-supervised depth corrector of Section~\ref{sec:photometric} uses the network of the current depth corrector, a U-Net
+with 32, 64 and 96 channels that reads nine maps of $88\times128$ pixels for each image, and the same bounded edit: it multiplies
+the depth of every pixel by a factor between 0.86 and 1.16. It is trained without the reference and without added errors. Its
+loss carries the colours of each other image of the group onto the image with the edited depth and the predicted poses, and
+compares them with the colours of the image by 0.85 times a structural dissimilarity, which is half of one minus the SSIM index
+over $3\times3$ windows, plus 0.15 times the absolute difference; at each pixel it keeps the smallest value over the other
+images, so that a pixel hidden in one image can still be checked in another. An edge-aware smoothness term with weight 0.01 and
+the mean absolute logarithm of the factor with weight 0.05 are added. It trains on every image of the training scenes, and the
+validation scenes choose the epoch by the same loss, so the reference enters neither the training nor the choice of the epoch.
+Its edits are then judged by gates that are trained, as for the other correctors, on the edits of the other rounds, labelled by
+whether they lowered the depth error. It was trained for VGGT-1B on ETH3D in the 13 rounds with the seed 0.
+
+\subsection{Class imbalance of the diagnoser}
+
+Faults are rare: on VGGT-1B, 11\,\% of the ETH3D pairs have a rotation fault, 16\,\% a translation fault and 19\,\% a depth fault,
+while 76\,\% have a match fault. Three remedies for this imbalance were compared with the current diagnoser, whose loss weights
+every pair equally and which flags at 0.5 (Table~\ref{tab:imbalance}). Moving the threshold lowers it per round to the value that
+gives the highest F1 score on the other rounds. The positive-class weight multiplies the loss of the faulty pairs of each fault by
+the ratio of fault-free to faulty training pairs. The focal loss multiplies the loss of every pair by $(1-p_t)^2$, where $p_t$ is
+the probability that the diagnoser gives to the correct answer, so that pairs it already classifies well count less.
+
+Moving the threshold and weighting the faulty pairs both raise the recall. On ETH3D the diagnoser then flags 66 or 86\,\% of
+the rotation faults instead of 57\,\%, and 69 or 70\,\% of the depth faults instead of 38\,\%. The F1 score rises for depth, from 44
+to 54 and 55\,\%, and for translation, from 62 to 64\,\%, but not for rotation, where the higher recall comes with a lower
+precision. ScanNet++ shows the same pattern. The focal loss changes no number by more than one point. The positive-class weight
+raises the predicted probabilities, so at a threshold of 0.5 it flags like an unweighted diagnoser with a lower threshold. The
+pipeline of the final report already chooses its thresholds per round on the other rounds, and it uses 0.10 to 0.35 for rotation,
+so the remedies change little in that pipeline.
+
+\begin{table}[t]
+\centering
+\caption{Recall and F1 score of the diagnoser for the pose and depth faults of VGGT-1B under three remedies for the class
+imbalance, in percent, mean over the seeds 0, 1 and 2.}
+\label{tab:imbalance}
+\small
+\begin{tabular}{l r r r r r r}
+\toprule
+ & \multicolumn{2}{c}{Rotation (\%)} & \multicolumn{2}{c}{Translation (\%)} & \multicolumn{2}{c}{Depth (\%)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & Recall & F1 & Recall & F1 & Recall & F1 \\
+\midrule
+\rowsfrom{suggested_extensions__rows__imbalance.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Inputs of the diagnoser}
+
+Table~\ref{tab:inputs} gives the AP of the current diagnoser and its change when one group of the evidence is removed, when the
+confidence that VGGT returns for its depth maps and matches is added (six numbers per pair), and when one of the two losses of
+the previous subsection replaces the current loss.
+
+Removing the normal-vector group lowers the AP of the rotation faults by 10.3 points on ETH3D and by 8.8 points on ScanNet++,
+far more than any other change. The translation faults rely on the PnP, dense and photometric groups, whose removal lowers their AP
+by 1.8 to 5.2 points on at least one dataset. Removing the tuple context lowers the AP of the depth faults by 2.8 points on both
+datasets; this context compares a pair with the other pairs of its group of images, so a check of a pair against further views is
+already part of the diagnoser and contributes to the depth diagnosis. Adding the confidence of VGGT raises the AP of the depth
+faults by 1.9 points on both datasets, but on ETH3D this change is smaller than the spread over seeds (3.1 points), and the
+confidence lowers the AP of the rotation and translation faults on ETH3D by 1.5 and 1.0 points. The positive-class weight raises
+the AP of the rotation faults on ETH3D by 1.8 points and changes every AP on ScanNet++ by less than half a point. No variant raises
+the AP of any fault by more than 2.3 points, and every change of at least 2 points on ETH3D depth lies within its seed spread.
+
+\begin{table}[t]
+\centering
+\caption{Average precision (AP) of the diagnoser on VGGT-1B and its change under each variant, in percentage points, mean over
+the seeds 0, 1 and 2. The first row gives the AP of the current diagnoser in percent, and the last row the standard deviation of
+that AP over the three seeds. Transl.\ stands for translation.}
+\label{tab:inputs}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l r r r r r r r r}
+\toprule
+ & \multicolumn{4}{c}{ETH3D} & \multicolumn{4}{c}{ScanNet++} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+ & Rotation & Transl. & Depth & Matches & Rotation & Transl. & Depth & Matches \\
+\midrule
+\rowsfrom{suggested_extensions__rows__inputs_losses.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Learned features from images and maps}
+
+Instead of only computed checks, a convolutional network (CNN) can learn its own features from the two images and the output of
+the model. The CNN reads, for each of the two views at $88\times 128$ pixels, nine maps: the three colour channels, the predicted depth,
+the confidence of VGGT, the consistency of the depth with the other view and where it is defined, and the reprojection error of the
+matches and where a match exists. It combines them with the 108 evidence numbers
+without the normal-vector group and returns the same four fault probabilities as the diagnoser. It has three convolution stages
+of 32, 64 and 96 channels and was trained in the same 13 rounds on ETH3D with the seed 0 (Table~\ref{tab:map_cnn}).
+
+The CNN does not improve on the network that reads the same 108 numbers without the maps. Its AP is 3.4 points lower for the
+rotation faults and 9.5 points lower for the depth faults, and within 0.3 points for the translation faults. Both stay well below
+the current diagnoser for the rotation faults, whose AP depends on the normal-vector group. An earlier version of this CNN, trained
+on 10 November with six fault classes instead of four flags, also did not improve on the network without maps.
+
+\begin{table}[t]
+\centering
+\caption{Average precision (AP) and AUROC of three diagnosers of VGGT-1B on ETH3D, in percent, on the held-out scenes of the 13
+rounds; the numbers of the networks with seeds 0, 1 and 2 are their means.}
+\label{tab:map_cnn}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l l r r r r r r r r}
+\toprule
+ & & \multicolumn{2}{c}{Rotation} & \multicolumn{2}{c}{Translation} & \multicolumn{2}{c}{Depth} & \multicolumn{2}{c}{Matches} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Diagnoser & Seeds & AP & AUROC & AP & AUROC & AP & AUROC & AP & AUROC \\
+\midrule
+\rowsfrom{suggested_extensions__rows__map_cnn.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{An ensemble of correctors as the gate}
+
+The first-stage correctors of the overlap study were trained twice more, with the seeds 1 and 2, and each seed received its own
+gates. Table~\ref{tab:ensemble} compares four rules that keep the edit of the seed-0 corrector: the gate of seed 0 alone, all three
+gates accept, and a threshold on the mean or on the lowest of the three gate scores, chosen per round on the other rounds with the
+same 10\,\% rule as a single gate.
+
+On every pair, no rule keeps a rotation edit, and only the gate of seed 0 keeps translation edits (0.2\,\%); the share of
+fault-free pairs stays between 59.9 and 60.2\,\%. On the truly faulty pairs, the rule that requires all three gates keeps 15.0\,\%
+of the rotation edits, and none of the kept edits raises the error, whereas the gate of seed 0 alone keeps 21.9\,\%, of which
+15\,\% raise the error. The share of fault-free pairs is nevertheless 60.4\,\% with all three gates and 60.8\,\% with one gate,
+because the ensemble also drops edits that lowered the error. Agreement between the seeds therefore makes the kept pose edits
+safer, but it does not keep more of them.
+
+\begin{table}[t]
+\centering
+\caption{Rotation and translation edits of VGGT-$\Omega$ kept by four gate rules on the 4,344 ETH3D pairs of the overlap study.
+The kept columns give the share of the switched-on edits that the rule keeps and the harmful columns the share of the kept edits
+that raise the error; the last column gives the share of fault-free pairs after the four correctors. All numbers are in percent;
+a dash marks a rule that keeps no edit.}
+\label{tab:ensemble}
+\small
+\begin{tabular}{l r r r r r}
+\toprule
+ & \multicolumn{2}{c}{Rotation (\%)} & \multicolumn{2}{c}{Translation (\%)} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Kept & Harmful & Kept & Harmful & Fault-free (\%) \\
+\midrule
+\rowsfrom{suggested_extensions__rows__ensemble.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A self-supervised depth corrector}
+\label{sec:photometric}
+
+The current depth corrector learns from the reference: it is trained on the images with a depth fault and on fault-free images
+with an added error. The self-supervised corrector of the setup learns from the images alone, so it could also be trained on data
+without a reference. Table~\ref{tab:photometric} compares the two on VGGT-1B with the held-out scenes of ETH3D. The self-supervised
+corrector stopped after 17 to 33 epochs, with its best epoch between the 2nd and the 18th.
+
+On the held-out images, the self-supervised corrector lowers the photometric error of 61.8\,\% of the images, but it lowers the
+error against the reference depth of only 24.9\,\% of them, and of only 27.1\,\% of the images whose photometric error it lowers. A
+better agreement of the colours across the images therefore does not mean a better depth at the size of the errors of VGGT-1B,
+whose median depth error is 1.9\,\% on the images without a depth fault and 7.2\,\% on the images with one. Its edits are smaller
+than those of the current corrector, 1.2 against 4.6\,\% at the median, so it does less harm when it edits every image: 20.5\,\% of
+the pairs then have a depth fault, against 65.9\,\% with the current corrector and 18.6\,\% without any edit. It also repairs less:
+applied to the images with a depth fault only, it brings 6.0\,\% of them below the cutoff, against 18.3\,\%, and 17.5\,\% of the
+pairs keep a depth fault, against 15.2\,\%. The gates keep none of the edits of either corrector when the correctors run on every
+image, so with the gates the share of pairs with a depth fault stays at 18.6\,\% and the share of fault-free pairs at 42.4\,\% for
+both correctors.
+
+\begin{table}[t]
+\centering
+\caption{The two depth correctors of VGGT-1B on the held-out scenes of ETH3D. The edit column gives the median over the images of
+the mean absolute change of the logarithm of the depth, and the repaired column the share of the images with a depth fault that the
+edit brings below the cutoff. The last three columns give the share of the pairs with a depth fault when the corrector edits every
+image or only the images with a depth fault, both without gates, and when it edits every image and its gate decides; without any
+edit this share is 18.6\,\%. All numbers are in percent.}
+\label{tab:photometric}
+\small
+\begin{tabular}{l r r r r r}
+\toprule
+ & & & \multicolumn{3}{c}{Pairs with a depth fault (\%)} \\
+\cmidrule(lr){4-6}
+Depth corrector & Edit (\%) & Repaired (\%) & Every image & Faulty images & With gates \\
+\midrule
+\rowsfrom{suggested_extensions__rows__photometric_depth.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{When the method fails}
+
+Table~\ref{tab:failure_matches} groups the pairs of the overlap study by the number of correct matches that VGGT-1B gives them, which
+is the number of matches within 4 pixels of their true position. The match corrector only removes matches, and it proposes a
+change only when at least 15 matches would remain.
+
+Pairs with fewer than 15 correct matches make up 628 of the 4,344 pairs; 70\,\% of them have 5--15\,\% overlap, and they are
+42\,\% of the pairs at that level. For these pairs the match corrector proposes a change in only 38\,\% of the cases, and the
+share of fault-free pairs rises only from 0 to 2\,\%. With 50 to 99 correct matches it rises from 34 to 68\,\%, and with 200 or
+more from 86 to 90\,\%. Because the corrector can only remove matches, it cannot repair a pair whose correct matches are too few.
+
+\begin{table}[t]
+\centering
+\caption{Pairs of the overlap study (VGGT-$\Omega$, ETH3D) grouped by their number of correct matches. The columns give the
+number of pairs, the share of pairs for which the match corrector proposes a change, the share of pairs with a match fault and the
+share of fault-free pairs, before and after the correctors on every pair with the gates. Shares are in percent.}
+\label{tab:failure_matches}
+\small
+\begin{tabular}{l r r r r r r}
+\toprule
+ & & & \multicolumn{2}{c}{Match fault (\%)} & \multicolumn{2}{c}{Fault-free (\%)} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Correct matches & Pairs & Proposed (\%) & Before & After & Before & After \\
+\midrule
+\rowsfrom{suggested_extensions__rows__failure_matches.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Half of the depth faults of VGGT-1B on ETH3D have an error between 5 and 7.5\,\%, just above the cutoff
+(Table~\ref{tab:depth_bands}). For these the AUROC of the diagnoser is 79\,\%, and it flags 29\,\% of them; for the few faults above
+20\,\% the AUROC is 95\,\%, and it flags 88\,\%. The depth faults are also concentrated in two scenes: playground and terrains hold
+49\,\% of them, and 66\,\% and 54\,\% of their pairs have a depth fault. A fault just above the cutoff and a fault that covers most
+of a scene both leave little difference between the pairs of a scene for the evidence to detect.
+
+\begin{table}[t]
+\centering
+\caption{Depth faults of VGGT-1B on ETH3D grouped by their mean relative depth error. The columns give the number of faulty pairs,
+their share of all depth faults, the AUROC of the diagnoser's depth probability against the fault-free pairs, and the share of the
+faulty pairs that the diagnoser flags at 0.5. The error band is in percent, as are the shares and the AUROC.}
+\label{tab:depth_bands}
+\small
+\begin{tabular}{l r r r r}
+\toprule
+Depth error (\%) & Faulty pairs & Share (\%) & AUROC (\%) & Flagged (\%) \\
+\midrule
+\rowsfrom{suggested_extensions__rows__depth_bands.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Transfer to new datasets}
+
+The diagnoser, correctors and gates of the overlap study, trained on ETH3D with VGGT-$\Omega$, were applied unchanged to the pairs
+of other datasets at the same five overlap levels. Each scene of a new dataset is scored by the networks of one round, so that no
+network has seen it, and the gates of every round are those fit on ETH3D. TUM RGB-D contributes video frames of twelve static
+indoor scenes, and UseGeo images that a drone took while looking straight down. 7-Scenes contributes every 20th frame of the
+training videos of seven small indoor scenes; its reference depth was rendered for each frame from a 3D model fused from the depth
+camera (the rendered depth of DSAC*), and its poses are those of the dataset. Table~\ref{tab:sevenscenes_faults} gives the faults of
+the two models on the 7-Scenes pairs. They are far more frequent than on the other datasets: VGGT-$\Omega$ has a rotation fault in
+84\,\% of the pairs with 5--15\,\% overlap and in 41\,\% of those with 40--60\,\%, and 75 to 100\,\% of the pairs below 85\,\%
+overlap have a match fault. The reference may contribute part of these faults. Its depth maps agree with each other across views
+(median difference 0.5\,\%), but when the reference carries the colours of one image onto another, their correlation is 0.77 at the
+median over the scenes, against 0.93 on ETH3D, 0.89 on ScanNet++, 0.78 on UseGeo and 0.67 on TUM RGB-D. The poses of 7-Scenes come
+from the depth camera, so the colour images may sit a few pixels away from the reference, which would mark correct matches as wrong
+under the 4-pixel cutoff. The match faults of 7-Scenes are therefore an upper bound.
+
+\begin{table}[t]
+\centering
+\caption{Share of the 7-Scenes pairs with a fault at each overlap level, in percent, for VGGT-1B and VGGT-$\Omega$. The match faults
+are the same for both models because both use the matches of VGGT-1B.}
+\label{tab:sevenscenes_faults}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r r r}
+\toprule
+ & & \multicolumn{3}{c}{VGGT-1B faults (\%)} & \multicolumn{3}{c}{VGGT-$\Omega$ faults (\%)} & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Overlap (\%) & Pairs & Rotation & Translation & Depth & Rotation & Translation & Depth & Match faults (\%) \\
+\midrule
+\rowsfrom{suggested_extensions__rows__sevenscenes_faults.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The networks trained on ETH3D raise the share of fault-free pairs on both new datasets (Table~\ref{tab:transfer}): on TUM RGB-D
+from 16 to 19\,\% over all levels, and on UseGeo from 34 to 43\,\%. As on ETH3D, the rise comes from the matches: the share of
+pairs with a match fault falls from 74 to 69\,\% on TUM RGB-D and from 60 to 49\,\% on UseGeo, while the gates leave the rotation,
+translation and depth faults unchanged. At 5--15\,\% overlap almost every pair still has a fault: on TUM RGB-D every such pair has a
+match fault before correction, and 45\,\% of them have a rotation fault. On 7-Scenes the share of fault-free pairs rises only from
+6.5 to 7.5\,\%: 86\,\% of the pairs have a match fault before correction and 84\,\% after, and 45\,\% have a rotation fault
+both before and after. Even with the reference labels and without gates, the rotation correctors lower this share only to
+40\,\%, although 89\,\% of the rotation faults at 5--15\,\% overlap are within $7^\circ$ and so within the reach of the
+corrector.
+
+\begin{table}[t]
+\centering
+\caption{Share of fault-free pairs of VGGT-$\Omega$ at each overlap level on new datasets, in percent, with the networks and gates
+trained on ETH3D. The rows named Pairs give the number of pairs of each level.}
+\label{tab:transfer}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r r r}
+\toprule
+ & \multicolumn{5}{c}{Overlap (\%)} & \\
+\cmidrule(lr){2-6}
+ & 5--15 & 15--35 & 40--60 & 65--85 & 85--100 & All levels \\
+\midrule
+\rowsfrom{suggested_extensions__rows__transfer.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+
+None of the changes to the diagnoser, the gates or the depth corrector improves on the design of the final report. The remedies
+for the class imbalance raise the recall of the diagnoser, as the per-round thresholds of the pipeline already do, and they change
+its average precision by less than two points. The rotation diagnosis depends on the normal-vector group, while the confidence of
+VGGT and a CNN on the images and output maps add nothing that exceeds the spread over seeds. An ensemble of three gates makes the
+kept pose edits safer but keeps fewer of them, so the share of fault-free pairs does not rise. A depth corrector trained without
+the reference, from the agreement of the colours across the images, makes smaller edits that harm correct depths less, but it
+repairs fewer depth faults and the gates reject all of its edits, because a lower photometric error rarely means a lower depth
+error at the size of the errors of VGGT-1B. The method fails where VGGT gives few correct matches, mostly at 5--15\,\% overlap,
+because the match corrector can only remove matches. Without retraining, the networks of ETH3D raise the share of fault-free
+pairs of VGGT-$\Omega$ on TUM RGB-D and UseGeo, again through the matches, but hardly on 7-Scenes, whose reference may be too coarse
+for the match labels.
+
+\end{document}

@@ -1,0 +1,47 @@
+{
+ "account": "friend",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "kernel_sources": [
+  "georeflect-spp-count-200-vggt-friend-6-7"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_shard_0 --shard 0 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_shard_1 --shard 1 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_shard_2 --shard 2 --num-shards 4"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2_4_8__count_200__min_overlap_0.2__seed_0.json --source backbone --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/evidence_shard_3 --shard 3 --num-shards 4"
+   }
+  ]
+ ]
+}

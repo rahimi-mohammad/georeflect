@@ -1,0 +1,42 @@
+{
+ "account": "friend",
+ "machine": "gpu_t4x2",
+ "internet": true,
+ "pip": [
+  "--no-deps git+https://github.com/facebookresearch/vggt@a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "einops"
+ ],
+ "dataset_sources": [
+  "georeflect-overlap-levels-tuples",
+  "georeflect-usegeo-scenes"
+ ],
+ "kernel_sources": [],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/fetch_checkpoint.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/usegeo_width_518__intrinsics_orientation_file__depth_range__rotation_omega_phi_kappa__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --data-roots /kaggle/input --out-root {OUT}/backbone --shard 0 --num-shards 2"
+   },
+   {
+    "gpu": 1,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/usegeo_width_518__intrinsics_orientation_file__depth_range__rotation_omega_phi_kappa__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --data-roots /kaggle/input --out-root {OUT}/backbone --shard 1 --num-shards 2"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/measure_errors.py --config configs/errors/vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4.json --tuples configs/tuples/usegeo_width_518__intrinsics_orientation_file__depth_range__rotation_omega_phi_kappa__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --backbone-roots {OUT}/backbone --data-roots /kaggle/input --out-root {OUT}/errors"
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/export_tracks.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/usegeo_width_518__intrinsics_orientation_file__depth_range__rotation_omega_phi_kappa__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --backbone-roots {OUT}/backbone --out-root {OUT}/tracks_only"
+   }
+  ]
+ ]
+}

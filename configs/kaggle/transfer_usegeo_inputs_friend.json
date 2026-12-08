@@ -1,0 +1,25 @@
+{
+ "account": "friend",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-overlap-levels-tuples",
+  "georeflect-usegeo-scenes"
+ ],
+ "kernel_sources": [
+  "georeflect-overlap-usegeo-omega-friend"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/build_corrector_inputs.py --config configs/corrector_inputs/vggt_omega_416__known_intrinsics__tau_vis_0.5__normals__88x128__log_ratio_step_0.0001.json --tuples configs/tuples/usegeo_width_518__intrinsics_orientation_file__depth_range__rotation_omega_phi_kappa__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrector_inputs --shard 0 --num-shards 2"
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/build_corrector_inputs.py --config configs/corrector_inputs/vggt_omega_416__known_intrinsics__tau_vis_0.5__normals__88x128__log_ratio_step_0.0001.json --tuples configs/tuples/usegeo_width_518__intrinsics_orientation_file__depth_range__rotation_omega_phi_kappa__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --backbone-roots /kaggle/input --data-roots /kaggle/input --out-root {OUT}/corrector_inputs --shard 1 --num-shards 2"
+   }
+  ]
+ ]
+}

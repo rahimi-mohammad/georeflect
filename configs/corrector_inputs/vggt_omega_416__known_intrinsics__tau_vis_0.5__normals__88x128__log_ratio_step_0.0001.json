@@ -1,0 +1,7 @@
+{
+  "errors": "vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4",
+  "evidence": "vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals",
+  "height": 88,
+  "width": 128,
+  "log_ratio_step": 0.0001
+}

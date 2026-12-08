@@ -1,0 +1,25 @@
+dataset,split,group,pairs,residuals_epipolar_median_px,residuals_across_median_px,residuals_along_median_px,residuals_across_frac_median,residuals_depth_log_ratio_median,residuals_rotation_only_median_px,pose_rotation_gap_deg,normals_rotation_gap_deg,pose_direction_gap_deg
+eth3d,"pose state, matches wrong",neither,21775,1.749,2.512,7.028,0.2495,0.01982,138.6,3.089,1.094,3.707
+eth3d,"pose state, matches wrong",rotation,2414,4.956,7.027,10.39,0.3367,0.03109,581.8,6.952,3.202,4.587
+eth3d,"pose state, matches wrong",translation,3555,4.62,6.548,12.75,0.3155,0.03401,60.41,7.078,1.506,31.93
+eth3d,"pose state, matches wrong",both,1652,12.95,18.58,64.63,0.2256,0.2813,203.6,30.27,3.87,59.18
+eth3d,exactly one of depth and pose wrong (all labelled),depth only,4121,,,,,,,,,
+eth3d,exactly one of depth and pose wrong (all labelled),pose only,5664,,,,,,,,,
+eth3d,exactly one of depth and pose wrong (matches wrong),depth only,3419,,,,,,,,,
+eth3d,exactly one of depth and pose wrong (matches wrong),pose only,4910,,,,,,,,,
+eth3d,exactly one of depth and pose wrong (matches right),depth only,702,,,,,,,,,
+eth3d,exactly one of depth and pose wrong (matches right),pose only,754,,,,,,,,,
+eth3d,"depth state, all labelled",depth correct,31315,1.438,2.056,5.013,0.2766,0.01295,120,,,
+eth3d,"depth state, all labelled",depth wrong,7161,3.587,5.125,13.12,0.2546,0.04235,140.9,,,
+scannetpp,"pose state, matches wrong",neither,209070,2.136,3.149,5.946,0.3401,0.02441,133.2,3.749,1.197,4.345
+scannetpp,"pose state, matches wrong",rotation,20625,6.976,10.25,20,0.3244,0.09034,392.2,18.6,2.998,14.3
+scannetpp,"pose state, matches wrong",translation,30347,4.863,6.974,9.635,0.4087,0.03988,41.99,9.35,1.376,40.9
+scannetpp,"pose state, matches wrong",both,14083,17.45,24.77,47,0.3427,0.2141,134.2,33.73,3.591,61.74
+scannetpp,exactly one of depth and pose wrong (all labelled),depth only,55708,,,,,,,,,
+scannetpp,exactly one of depth and pose wrong (all labelled),pose only,37413,,,,,,,,,
+scannetpp,exactly one of depth and pose wrong (matches wrong),depth only,50889,,,,,,,,,
+scannetpp,exactly one of depth and pose wrong (matches wrong),pose only,34147,,,,,,,,,
+scannetpp,exactly one of depth and pose wrong (matches right),depth only,4819,,,,,,,,,
+scannetpp,exactly one of depth and pose wrong (matches right),pose only,3266,,,,,,,,,
+scannetpp,"depth state, all labelled",depth correct,216196,2.018,2.962,5.268,0.3555,0.02103,108,,,
+scannetpp,"depth state, all labelled",depth wrong,87402,3.912,5.743,10.95,0.3382,0.04935,120.3,,,

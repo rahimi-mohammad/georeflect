@@ -1,0 +1,58 @@
+{
+ "account": "own",
+ "machine": "gpu_t4x2",
+ "internet": false,
+ "pip": [],
+ "kernel_sources": [
+  "georeflect-eth3d-518-corrector-inputs-own",
+  "georeflect-eth3d-518-correctors-seed-0-own",
+  "georeflect-eth3d-518-diag-multilabel-normals-own"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": 0,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/train_corrector.py --configs configs/trained_correctors/vggt_1b__known_intrinsics__match__keep_probability_128x6__keep_0.5__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__rotation__weighted_step_128x6__bound_5deg__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__translation__weighted_step_128x6__bound_15deg__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__depth__residual_unet_32_64_96__bound_0.15__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --inputs-roots /kaggle/input --diagnosis-roots /kaggle/input --init-roots /kaggle/input --out-root {OUT}/corrector_runs --folds 0 1 --smoke-epochs 2 --device cuda"
+   },
+   {
+    "gpu": 1,
+    "env": {
+     "OMP_NUM_THREADS": "2"
+    },
+    "cmd": "scripts/train_corrector.py --configs configs/trained_correctors/vggt_1b__known_intrinsics__match__keep_probability_128x6__keep_0.5__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__rotation__weighted_step_128x6__bound_5deg__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__translation__weighted_step_128x6__bound_15deg__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__depth__residual_unet_32_64_96__bound_0.15__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --inputs-roots /kaggle/input --diagnosis-roots /kaggle/input --init-roots /kaggle/input --out-root {OUT}/corrector_runs --folds 2 --smoke-epochs 2 --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/eval_corrector.py --configs configs/trained_correctors/vggt_1b__known_intrinsics__match__keep_probability_128x6__keep_0.5__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__rotation__weighted_step_128x6__bound_5deg__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__translation__weighted_step_128x6__bound_15deg__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__depth__residual_unet_32_64_96__bound_0.15__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --inputs-roots /kaggle/input --diagnosis-roots /kaggle/input --run-root {OUT}/corrector_runs --out-root {OUT}/corrector_eval --device cuda"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/fit_gates.py --config configs/pipelines/diagnoser_flags__gate_reads_evidence__gate_mlp_16__calibration_scenes_0.2__max_risk_0.1__seed_0__diagnosis_multilabel_mlp_64_64_with_normals__test_eth3d__train_eth3d__seed_0__view_median_0.5.json --corrector-configs configs/trained_correctors/vggt_1b__known_intrinsics__match__keep_probability_128x6__keep_0.5__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__rotation__weighted_step_128x6__bound_5deg__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__translation__weighted_step_128x6__bound_15deg__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__depth__residual_unet_32_64_96__bound_0.15__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --eval-roots {OUT}/corrector_eval --diagnosis-roots /kaggle/input --out-root {OUT}/corrector_gates"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/fit_gates.py --config configs/pipelines/diagnoser_flags__gate_reads_evidence_and_diagnosis__gate_mlp_16__calibration_scenes_0.2__max_risk_0.1__seed_0__diagnosis_multilabel_mlp_64_64_with_normals__test_eth3d__train_eth3d__seed_0__view_median_0.5.json --corrector-configs configs/trained_correctors/vggt_1b__known_intrinsics__match__keep_probability_128x6__keep_0.5__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__rotation__weighted_step_128x6__bound_5deg__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__translation__weighted_step_128x6__bound_15deg__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__depth__residual_unet_32_64_96__bound_0.15__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --eval-roots {OUT}/corrector_eval --diagnosis-roots /kaggle/input --out-root {OUT}/corrector_gates"
+   },
+   {
+    "gpu": null,
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    },
+    "cmd": "scripts/fit_gates.py --config configs/pipelines/everywhere__gate_reads_evidence_and_diagnosis__gate_mlp_16__calibration_scenes_0.2__max_risk_0.1__seed_0__diagnosis_multilabel_mlp_64_64_with_normals__test_eth3d__train_eth3d__seed_0__view_median_0.5.json --corrector-configs configs/trained_correctors/vggt_1b__known_intrinsics__match__keep_probability_128x6__keep_0.5__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__rotation__weighted_step_128x6__bound_5deg__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__translation__weighted_step_128x6__bound_15deg__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json configs/trained_correctors/vggt_1b__known_intrinsics__depth__residual_unet_32_64_96__bound_0.15__switch_diagnoser_flags__reads_diagnosis__from_true_labels__absolute_depth_0.05_rot_2_tdir_5_match_0.2__test_eth3d__train_eth3d__seed_0.json --tuples configs/tuples/eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0.json --eval-roots {OUT}/corrector_eval --diagnosis-roots /kaggle/input --out-root {OUT}/corrector_gates"
+   }
+  ]
+ ]
+}

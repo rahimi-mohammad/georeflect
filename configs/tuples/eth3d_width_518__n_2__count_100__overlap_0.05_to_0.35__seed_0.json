@@ -1,0 +1,9 @@
+{
+  "prepared": "eth3d_width_518",
+  "overlap": {"pixel_stride": 2, "depth_rel_tol": 0.05},
+  "sampler": "covisible_growth_within_bins",
+  "sampler_config": {"min_overlap": 0.05, "overlap_bins": [0.05, 0.1, 0.2, 0.35], "attempts_per_tuple": 50},
+  "n_views": [2],
+  "tuples_per_scene": 100,
+  "seed": 0
+}

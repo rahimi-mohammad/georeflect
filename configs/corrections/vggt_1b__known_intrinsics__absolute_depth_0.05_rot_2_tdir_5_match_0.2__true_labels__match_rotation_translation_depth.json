@@ -1,0 +1,34 @@
+{
+  "errors": "vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4",
+  "evidence": "vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals",
+  "thresholds": {
+    "kind": "absolute",
+    "depth_abs_rel": 0.05,
+    "rotation_deg": 2.0,
+    "translation_direction_deg": 5.0,
+    "match_outlier_frac": 0.2
+  },
+  "switches": "true_labels",
+  "order": [
+    "match",
+    "rotation",
+    "translation",
+    "depth"
+  ],
+  "correctors": {
+    "match": [
+      "fitted_pose_inliers"
+    ],
+    "rotation": [
+      "fitted_from_matches",
+      "surface_directions"
+    ],
+    "translation": [
+      "fitted_given_rotation",
+      "fitted_with_rotation"
+    ],
+    "depth": [
+      "view_scale_from_matches"
+    ]
+  }
+}

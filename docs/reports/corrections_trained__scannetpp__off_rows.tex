@@ -1,0 +1,20 @@
+\multicolumn{5}{l}{\textbf{Matches}} \\
+\quad Simple: keep the matches that agree with the fitted pose & 6,021 & all & \textbf{0.5\,\%} & 3\,\% \\
+\quad Trained & 6,021 & all & \textbf{0.0\,\%} & 0.7\,\% \\
+\quad Trained, with its gate & 6,021 & 94\,\% & \textbf{0.0\,\%} & 0.7\,\% \\
+\multicolumn{5}{l}{\textbf{Rotation}} \\
+\quad Simple: fitted from the matches & 53,726 & all & \textbf{57\,\%} & 82\,\% \\
+\quad Simple: from the surface directions & 53,726 & all & \textbf{16\,\%} & 62\,\% \\
+\quad Untrained: the same step with equal weights & 53,726 & all & \textbf{72\,\%} & 91\,\% \\
+\quad Trained & 53,726 & all & \textbf{13\,\%} & 69\,\% \\
+\quad Trained, with its gate & 53,726 & 22\,\% & \textbf{2\,\%} & 14\,\% \\
+\multicolumn{5}{l}{\textbf{Translation}} \\
+\quad Simple: fitted with the rotation held fixed & 51,023 & all & \textbf{21\,\%} & 58\,\% \\
+\quad Simple: fitted together with the rotation & 51,023 & all & \textbf{39\,\%} & 74\,\% \\
+\quad Untrained: the same step with equal weights & 51,023 & all & \textbf{52\,\%} & 84\,\% \\
+\quad Trained & 51,023 & all & \textbf{9\,\%} & 50\,\% \\
+\quad Trained, with its gate & 51,023 & 67\,\% & \textbf{2\,\%} & 31\,\% \\
+\multicolumn{5}{l}{\textbf{Depth}} \\
+\quad Simple: one scale per view & 43,598 & all & \textbf{40\,\%} & 78\,\% \\
+\quad Trained (per view) & 22,157 & all & \textbf{11\,\%} & 76\,\% \\
+\quad Trained, with its gate (per view) & 22,157 & 6\,\% & \textbf{2\,\%} & 5\,\% \\

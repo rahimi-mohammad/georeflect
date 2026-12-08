@@ -1,0 +1,29 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "kernel_sources": [
+  "georeflect-botanic-extract-own"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/prepare_scenes.py --config configs/prepare/botanicgarden_width_518__frames_39__spacing_1m__lidar_window_1s__lidar_plus_0.05s__camera_plus_0.025s__cross_lidar_0.05.json --data-root {OUT}/data --raw-root /kaggle/input"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/build_tuples.py --config configs/tuples/botanicgarden_width_518__frames_39__spacing_1m__lidar_window_1s__lidar_plus_0.05s__camera_plus_0.025s__cross_lidar_0.05__n_2_4__count_100__min_overlap_0.2__seed_0.json --data-roots {OUT}/data --out-root {OUT}/data"
+   }
+  ]
+ ]
+}

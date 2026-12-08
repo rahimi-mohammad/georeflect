@@ -12,7 +12,8 @@ from georeflect.data.colmap import quat_to_rot, read_images_txt
 from georeflect.data.overlap import OverlapConfig, pair_table
 from georeflect.data.resample import FootprintConfig, dst_to_src_coords, resample_view
 from georeflect.data.scene import PreparedScene
-from georeflect.data.tuples import SamplerConfig, TUPLE_SAMPLERS, overlap_matrix, tuple_name, weakest_link
+from georeflect.data.tuples import (DATASET_SAMPLERS, RangeSamplerConfig, SamplerConfig, TUPLE_SAMPLERS, TuplesConfig,
+                                    even_quota, overlap_matrix, tuple_name, weakest_link)
 
 FISHEYE = np.array([3430.27, 3429.23, 3032.95, 2003.59, 0.218983, 0.155576, -0.000274629, -0.000387159,
                     -0.0364669, 0.302935, 0.00133613, 0.00101227])
@@ -110,6 +111,18 @@ def test_pair_overlap_on_a_plane():
     assert 0 < angle < 10
 
 
+# New - 2026-11-30
+def test_pair_overlap_can_skip_points_without_a_reference():
+    scene = _plane_scene()
+    scene.gt_depth[1, :, ::2] = 0
+    o = lambda mode: {(r.view_i, r.view_j): r.overlap_i_in_j for r in  # noqa: E731
+                      pair_table(scene, OverlapConfig(1, 0.01, mode)).itertuples()}[(0, 1)]
+    full = 1 - 100 / 640
+    assert o("hidden") == pytest.approx(full / 2, abs=0.04) and o("skipped") == pytest.approx(full, abs=0.06)
+    assert OverlapConfig(2, 0.05).dirname() == "pairs_stride_2_tol_0.05"
+    assert OverlapConfig(2, 0.05, "skipped").dirname() == "pairs_stride_2_tol_0.05__undecidable_skipped"
+
+
 def test_covisible_growth_is_seeded_connected_and_named():
     rng_O = np.random.default_rng(1)
     F = 12
@@ -126,8 +139,69 @@ def test_covisible_growth_is_seeded_connected_and_named():
     assert tuple_name("pipes", (0, 3, 7)) == "pipes__n3__f_0_3_7"
 
 
+# New - 2026-11-30
+def test_growth_within_bins_keeps_the_weakest_link_inside_the_range():
+    O = np.random.default_rng(2).uniform(0, 1, (20, 20))
+    O = np.triu(O, 1) + np.triu(O, 1).T + np.eye(20)
+    cfg = SamplerConfig(min_overlap=0.05, overlap_bins=[0.05, 0.1, 0.2, 0.35], attempts_per_tuple=50)
+    sample = TUPLE_SAMPLERS["covisible_growth_within_bins"]
+    for n in (2, 4):
+        a = sample(O, n, 30, cfg, np.random.default_rng(0))
+        assert a == sample(O, n, 30, cfg, np.random.default_rng(0)) and a
+        assert all(0.05 <= weakest_link(O, t) < 0.35 for t in a)
+    assert sample(np.eye(5), 2, 10, cfg, np.random.default_rng(0)) == []
+
+
 def test_overlap_matrix_is_symmetric():
     import pandas as pd
     pairs = pd.DataFrame({"view_i": [0, 0, 1], "view_j": [1, 2, 2], "overlap": [0.5, 0.1, 0.9]})
     O = overlap_matrix(pairs, 3)
     assert np.allclose(O, O.T) and np.allclose(np.diag(O), 1)
+
+
+# New - 2026-12-04
+def test_even_quota_spreads_and_refills():
+    rng = np.random.default_rng(0)
+    assert list(even_quota([10, 10, 10], 30, rng)) == [10, 10, 10]
+    assert list(even_quota([2, 50, 50], 30, rng)) == [2, 14, 14]
+    q = even_quota([2, 50, 50, 50], 31, rng)
+    assert q.sum() == 31 and q[0] == 2 and sorted(q[1:]) == [9, 10, 10]
+    assert list(even_quota([1, 2], 10, rng)) == [1, 2]
+
+
+def test_pairs_in_overlap_ranges_draws_per_range_for_the_dataset():
+    cfg = RangeSamplerConfig(overlap_ranges=[[0.05, 0.15], [0.4, 0.6], [0.85, 1.0]], pairs_per_range=12)
+    overlaps = {}
+    for s, seed in (("a", 3), ("b", 4), ("c", 5)):
+        O = np.random.default_rng(seed).uniform(0, 1, (15, 15))
+        overlaps[s] = np.triu(O, 1) + np.triu(O, 1).T + np.eye(15)
+    overlaps["c"][0, 1] = overlaps["c"][1, 0] = 1.0
+    sample = DATASET_SAMPLERS["pairs_in_overlap_ranges"]
+    a = sample(overlaps, cfg, 0)
+    assert a == sample(overlaps, cfg, 0) and set(a) == {"a", "b", "c"}
+    counts = np.zeros(3, int)
+    for s, pairs in a.items():
+        for i, j in pairs:
+            k = cfg.range_index(overlaps[s][i, j])
+            assert i < j and k >= 0
+            counts[k] += 1
+    assert list(counts) == [12, 12, 12]
+    assert cfg.label(1.0) == "0.85_to_1" and cfg.label(0.4) == "0.4_to_0.6" and cfg.range_index(0.3) == -1
+    with pytest.raises(AssertionError):
+        RangeSamplerConfig(overlap_ranges=[[0.4, 0.6], [0.5, 0.7]], pairs_per_range=1)
+
+
+def test_range_tuples_config_parses(tmp_path):
+    import json
+    path = tmp_path / "t.json"
+    d = {"prepared": "eth3d_width_518", "overlap": {"pixel_stride": 2, "depth_rel_tol": 0.05},
+         "sampler": "pairs_in_overlap_ranges", "sampler_config": {"overlap_ranges": [[0.05, 0.15], [0.15, 0.35]],
+                                                                   "pairs_per_range": 300},
+         "n_views": [2], "tuples_per_scene": None, "seed": 0}
+    path.write_text(json.dumps(d))
+    cfg = TuplesConfig.from_json(str(path))
+    assert isinstance(cfg.sampler_config, RangeSamplerConfig) and cfg.overlap_label()(0.2) == "0.15_to_0.35"
+    d.update(sampler="covisible_growth", sampler_config={"min_overlap": 0.2, "overlap_bins": [0.2, 0.5, 1.0],
+                                                         "attempts_per_tuple": 5}, tuples_per_scene=10)
+    path.write_text(json.dumps(d))
+    assert TuplesConfig.from_json(str(path)).overlap_label()(0.6) == "0.5_to_1"

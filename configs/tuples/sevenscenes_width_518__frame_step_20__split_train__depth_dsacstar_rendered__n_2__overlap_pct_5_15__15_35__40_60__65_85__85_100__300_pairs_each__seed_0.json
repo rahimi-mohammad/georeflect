@@ -1,0 +1,38 @@
+{
+ "prepared": "sevenscenes_width_518__frame_step_20__split_train__depth_dsacstar_rendered",
+ "overlap": {
+  "pixel_stride": 2,
+  "depth_rel_tol": 0.05
+ },
+ "sampler": "pairs_in_overlap_ranges",
+ "sampler_config": {
+  "overlap_ranges": [
+   [
+    0.05,
+    0.15
+   ],
+   [
+    0.15,
+    0.35
+   ],
+   [
+    0.4,
+    0.6
+   ],
+   [
+    0.65,
+    0.85
+   ],
+   [
+    0.85,
+    1.0
+   ]
+  ],
+  "pairs_per_range": 300
+ },
+ "n_views": [
+  2
+ ],
+ "tuples_per_scene": null,
+ "seed": 0
+}

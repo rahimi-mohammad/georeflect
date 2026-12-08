@@ -1,0 +1,4 @@
+{
+  "geometry": "vggt_omega_1b_416_reproduce__fp32__no_tracks",
+  "tracks": "vggt_1b__fp16__grid_256__track_iters_4"
+}

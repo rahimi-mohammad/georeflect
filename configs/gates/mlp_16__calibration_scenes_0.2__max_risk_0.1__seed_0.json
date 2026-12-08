@@ -1,0 +1,13 @@
+{
+  "hidden": 16,
+  "optimizer_params": {
+    "lr": 0.01,
+    "weight_decay": 0.001
+  },
+  "epochs": 300,
+  "calibration_scene_frac": 0.2,
+  "max_risk": 0.1,
+  "min_accepted": 20,
+  "min_fit_rows": 50,
+  "seed": 0
+}

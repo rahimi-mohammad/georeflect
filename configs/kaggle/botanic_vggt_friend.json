@@ -1,0 +1,40 @@
+{
+ "account": "friend",
+ "machine": "gpu_t4x2",
+ "internet": true,
+ "pip": [
+  "--no-deps git+https://github.com/facebookresearch/vggt@a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "einops"
+ ],
+ "kernel_sources": [
+  "georeflect-botanic-scenes-friend"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/fetch_checkpoint.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json"
+   }
+  ],
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/botanicgarden_width_518__frames_39__spacing_1m__lidar_window_1s__lidar_plus_0.05s__camera_plus_0.025s__cross_lidar_0.05__n_2_4__count_100__min_overlap_0.2__seed_0.json --data-roots /kaggle/input --out-root {OUT}/backbone --shard 0 --num-shards 2"
+   },
+   {
+    "gpu": 1,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/botanicgarden_width_518__frames_39__spacing_1m__lidar_window_1s__lidar_plus_0.05s__camera_plus_0.025s__cross_lidar_0.05__n_2_4__count_100__min_overlap_0.2__seed_0.json --data-roots /kaggle/input --out-root {OUT}/backbone --shard 1 --num-shards 2"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/measure_errors.py --config configs/errors/vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4.json --tuples configs/tuples/botanicgarden_width_518__frames_39__spacing_1m__lidar_window_1s__lidar_plus_0.05s__camera_plus_0.025s__cross_lidar_0.05__n_2_4__count_100__min_overlap_0.2__seed_0.json --backbone-roots {OUT}/backbone --data-roots /kaggle/input --out-root {OUT}/errors"
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/export_tracks.py --config configs/backbone/vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/botanicgarden_width_518__frames_39__spacing_1m__lidar_window_1s__lidar_plus_0.05s__camera_plus_0.025s__cross_lidar_0.05__n_2_4__count_100__min_overlap_0.2__seed_0.json --backbone-roots {OUT}/backbone --out-root {OUT}/tracks_only"
+   }
+  ]
+ ]
+}

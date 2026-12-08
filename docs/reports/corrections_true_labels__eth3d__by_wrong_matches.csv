@@ -1,0 +1,31 @@
+variable,corrector,wrong_matches,pairs_on,proposed_frac,fixed_frac,worse_frac,error_before_median,error_after_median
+match,fitted_pose_inliers,under 20%,0,,,,,
+match,fitted_pose_inliers,20 to 50%,12187,0.9894,0.3816,0.0396,0.3343,0.2264
+match,fitted_pose_inliers,50 to 80%,7921,0.9650,0.0160,0.0982,0.6273,0.5068
+match,fitted_pose_inliers,80 to 95%,2883,0.9428,0.0000,0.2976,0.8750,0.8475
+match,fitted_pose_inliers,95% or more,6405,0.8659,0.0000,0.1405,1.0000,1.0000
+rotation,fitted_from_matches,under 20%,270,0.9815,0.8667,0.0741,2.8112,0.8973
+rotation,fitted_from_matches,20 to 50%,962,0.9865,0.4179,0.4491,2.4399,2.3549
+rotation,fitted_from_matches,50 to 80%,868,0.9724,0.1187,0.7707,2.5315,5.8782
+rotation,fitted_from_matches,80 to 95%,430,0.9442,0.0326,0.8767,2.8224,15.3414
+rotation,fitted_from_matches,95% or more,1808,0.8346,0.0144,0.7765,3.4827,47.7261
+rotation,surface_directions,under 20%,270,0.3037,0.2556,0.0111,2.8112,2.5071
+rotation,surface_directions,20 to 50%,962,0.6081,0.3524,0.1632,2.4399,2.2136
+rotation,surface_directions,50 to 80%,868,0.5288,0.1982,0.2465,2.5315,2.5902
+rotation,surface_directions,80 to 95%,430,0.5907,0.2372,0.1953,2.8224,2.6993
+rotation,surface_directions,95% or more,1808,0.6576,0.3390,0.1792,3.4827,2.5758
+translation,fitted_given_rotation,under 20%,846,0.9161,0.6277,0.1076,8.0641,3.2852
+translation,fitted_given_rotation,20 to 50%,1249,0.9239,0.5236,0.2066,7.8233,4.6485
+translation,fitted_given_rotation,50 to 80%,1118,0.9436,0.4428,0.3623,7.8907,6.1830
+translation,fitted_given_rotation,80 to 95%,616,0.9448,0.2549,0.5747,7.8021,17.2311
+translation,fitted_given_rotation,95% or more,2229,0.8672,0.0328,0.7254,10.8346,57.4646
+translation,fitted_with_rotation,under 20%,846,0.9161,0.4527,0.3061,8.0641,5.7057
+translation,fitted_with_rotation,20 to 50%,1249,0.9239,0.3114,0.4828,7.8233,11.1763
+translation,fitted_with_rotation,50 to 80%,1118,0.9436,0.2236,0.6118,7.8907,18.5529
+translation,fitted_with_rotation,80 to 95%,616,0.9448,0.1282,0.7256,7.8021,35.0147
+translation,fitted_with_rotation,95% or more,2229,0.8672,0.0206,0.7420,10.8346,66.2911
+depth,view_scale_from_matches,under 20%,1019,0.9500,0.1011,0.7085,0.0696,0.0874
+depth,view_scale_from_matches,20 to 50%,1757,0.9687,0.0797,0.7507,0.0687,0.0942
+depth,view_scale_from_matches,50 to 80%,1694,0.9563,0.0850,0.7302,0.0714,0.1062
+depth,view_scale_from_matches,80 to 95%,735,0.9347,0.0966,0.6871,0.0814,0.1340
+depth,view_scale_from_matches,95% or more,1956,0.7975,0.0128,0.7515,0.0845,0.5039

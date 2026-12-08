@@ -1,13 +1,22 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Callable
 
 import numpy as np
 import pandas as pd
 import torch
+from torch import Tensor
 
 from georeflect.data.scene import PreparedScene
 from georeflect.geometry import backproject, camera_center, pose_inverse, project, rotation_angle_deg
+from georeflect.registry import Registry
+
+# New - 2026-11-30: (F, P) masks of points seen, inside the image, and inside on a pixel with reference depth -> (F,) overlap
+UNDECIDABLE: Registry[Callable[[Tensor, Tensor, Tensor], Tensor]] = Registry("treatment of undecidable points")
+UNDECIDABLE.register("hidden")(lambda seen, inside, decided: seen.double().mean(1))
+UNDECIDABLE.register("skipped")(lambda seen, inside, decided: inside.double().mean(1) * seen.double().sum(1)
+                                / decided.double().sum(1).clamp_min(1))
 
 
 # New - 2026-11-09
@@ -15,9 +24,12 @@ from georeflect.geometry import backproject, camera_center, pose_inverse, projec
 class OverlapConfig:
     pixel_stride: int
     depth_rel_tol: float
+    # New - 2026-11-30: a LiDAR reference leaves many pixels empty
+    undecidable: str = "hidden"
 
     def dirname(self) -> str:
-        return f"pairs_stride_{self.pixel_stride}_tol_{self.depth_rel_tol:g}"
+        base = f"pairs_stride_{self.pixel_stride}_tol_{self.depth_rel_tol:g}"
+        return base if self.undecidable == "hidden" else f"{base}__undecidable_{self.undecidable}"
 
 
 def pair_table(scene: PreparedScene, cfg: OverlapConfig) -> pd.DataFrame:
@@ -45,7 +57,7 @@ def pair_table(scene: PreparedScene, cfg: OverlapConfig) -> pd.DataFrame:
         inb = (zj > 0) & (uj >= 0) & (uj < W) & (vj >= 0) & (vj < H)
         dj = D[torch.arange(F)[:, None], vj.clamp(0, H - 1), uj.clamp(0, W - 1)]
         seen = inb & (dj > 0) & ((zj - dj).abs() <= cfg.depth_rel_tol * dj)
-        vis[i] = seen.double().mean(1)
+        vis[i] = UNDECIDABLE[cfg.undecidable](seen, inb, inb & (dj > 0))
         ri = torch.nn.functional.normalize(Xw - C[i], dim=-1)
         for j in range(F):
             if j != i and seen[j].any():

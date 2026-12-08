@@ -1,0 +1,26 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [
+  "georeflect-usegeo-depth-resized"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/run_tests.py"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/check_usegeo_reference.py --raw-root /kaggle/input --out-root {OUT}/check --tie-images 30 --pairs 20 --max-baseline-m 40 --stride 2 --rotation omega_phi_kappa --seed 0",
+    "env": {
+     "OMP_NUM_THREADS": "4"
+    }
+   }
+  ]
+ ]
+}

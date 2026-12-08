@@ -29,6 +29,10 @@ def main() -> None:
     p.add_argument("--num-shards", type=int, required=True)
     p.add_argument("--device", default="cuda")
     p.add_argument("--max-tuples-per-group", type=int, default=0, help="0 = all; >0 for smoke runs")
+    # New - 2026-11-25
+    p.add_argument("--checkpoint-roots", nargs="*", default=[], help="searched recursively for a local checkpoint file")
+    # New - 2026-12-05: whole scenes per job, so that one job holds every tuple of its scenes
+    p.add_argument("--scenes", nargs="*", default=None, help="only these scenes of the manifest; default: every scene")
     a = p.parse_args()
     assert 0 <= a.shard < a.num_shards
     cfg, tcfg = BackboneConfig.from_json(a.config), TuplesConfig.from_json(a.tuples)
@@ -38,11 +42,16 @@ def main() -> None:
     torch.manual_seed(cfg.seed)
     scenes = scene_paths(a.data_roots, tcfg.prepared)
     manifest = load_manifest(a.data_roots, tcfg.prepared, tuples_name)
+    if a.scenes is not None:
+        unknown = sorted(set(a.scenes) - set(manifest.scene))
+        assert not unknown, f"--scenes not in the manifest: {unknown}"
+        manifest = manifest[manifest.scene.isin(a.scenes)]
     missing = sorted(set(manifest.scene) - set(scenes))
     assert not missing, f"manifest scenes without prepared data: {missing}"
     mine = manifest[manifest.index % a.num_shards == a.shard]
     print(f"{name} on {tuples_name}: {len(mine)} of {len(manifest)} tuples in shard {a.shard}/{a.num_shards}", flush=True)
-    model = BACKBONES[cfg.backbone](cfg.checkpoint, cfg.precision, cfg.track_iters, a.device)
+    model = BACKBONES[cfg.backbone](cfg.checkpoint, cfg.precision, cfg.track_iters, a.device,
+                                    checkpoint_roots=a.checkpoint_roots)
     out_dir = os.path.join(a.out_root, name, tuples_name)
     for (scene, n), g in mine.groupby(["scene", "n_views"], sort=True):
         path = os.path.join(out_dir, f"{scene}__n{n}__shard_{a.shard}_of_{a.num_shards}.npz")

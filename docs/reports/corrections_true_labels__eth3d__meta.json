@@ -1,0 +1,58 @@
+{
+ "date": "2026-11-21",
+ "code_revision": "c45669e-dirty",
+ "script": "analyze_corrections.py (session scratchpad)",
+ "dataset": "eth3d",
+ "corrections_config": "vggt_1b__known_intrinsics__absolute_depth_0.05_rot_2_tdir_5_match_0.2__true_labels__match_rotation_translation_depth",
+ "tuples": "eth3d_width_518__n_2_4_8__count_100__min_overlap_0.2__seed_0",
+ "tables": "outputs/kaggle/georeflect-eth3d-518-corrections-true-labels-own/out",
+ "pairs": 45392,
+ "labelled_pairs": 38476,
+ "largest_difference_to_the_errors_table": {
+  "rotation_error_deg": 0.0,
+  "translation_direction_error_deg": 0.0,
+  "depth_abs_rel_i": 0.0,
+  "depth_abs_rel_j": 0.0,
+  "match_outlier_frac": 0.0
+ },
+ "cutoffs": {
+  "depth": 0.05,
+  "rotation": 2.0,
+  "translation": 5.0,
+  "match": 0.2
+ },
+ "rotation_two_sources": {
+  "pairs_on": 4338,
+  "surface_available_on": 0.5922083909635777,
+  "surface_available_off": 0.6637178510750483,
+  "fixed_fitted": 0.17957584140156754,
+  "fixed_surface_all": 0.29852466574458275,
+  "fixed_surface_where_available": 0.5040871934604905,
+  "fixed_fitted_where_surface_available": 0.1257298559750876,
+  "fixed_surface_else_fitted": 0.40364223144306133,
+  "fixed_better_of_the_two": 0.42093130474873214,
+  "broken_surface_else_fitted_off": 0.270841877087117
+ },
+ "chain": {
+  "pairs": 38476,
+  "no_fault_before": 0.18959871088470734,
+  "no_fault_after": 0.3076203347541324,
+  "match_wrong_before": 0.7640087327164986,
+  "rotation_wrong_before": 0.11274560765152303,
+  "translation_wrong_before": 0.15744879925148145,
+  "depth_wrong_before": 0.1861160203763385,
+  "match_wrong_after": 0.6398534151159164,
+  "rotation_wrong_after": 0.09249922029316977,
+  "translation_wrong_after": 0.10780746439338809,
+  "depth_wrong_after": 0.17356274040960598,
+  "pairs_matches_right": 9080,
+  "no_fault_before_matches_right": 0.8034140969162996,
+  "no_fault_after_matches_right": 0.8710352422907489
+ },
+ "primary_correctors": {
+  "match": "fitted_pose_inliers",
+  "rotation": "fitted_from_matches",
+  "translation": "fitted_given_rotation",
+  "depth": "view_scale_from_matches"
+ }
+}

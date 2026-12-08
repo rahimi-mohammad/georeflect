@@ -1,0 +1,6 @@
+{
+  "gate": "mlp_16__calibration_scenes_0.2__max_risk_0.1__seed_0",
+  "switch": "everywhere",
+  "gate_inputs": "evidence",
+  "diagnosis": {}
+}

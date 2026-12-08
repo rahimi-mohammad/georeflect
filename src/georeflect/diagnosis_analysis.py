@@ -4,7 +4,7 @@ import itertools
 import json
 import os
 from dataclasses import dataclass, fields
-from typing import Callable, Dict, List, Tuple
+from typing import Callable, Dict, List, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -213,6 +213,10 @@ FEATURE_SETS.register("evidence_v2_context")(
 FEATURE_SETS.register("evidence_v2_context_and_confidence")(
     FEATURE_SETS["evidence_v2_context"] + [c for c in FEATURE_SETS[CONFIDENCE] if c not in FEATURE_SETS["evidence_v2_context"]]
     + context_columns(context_bases([CONFIDENCE])))
+# New - 2026-12-05: feature ablation: evidence_v2_context without one group, together with that group's tuple-context columns
+for _g in (EVIDENCE, *EXTRA_GROUPS):
+    _drop = set(FEATURE_SETS[EVIDENCE] if _g == EVIDENCE else group_columns(_g)) | set(context_columns(context_bases([_g])))
+    FEATURE_SETS.register(f"evidence_v2_context_minus_{_g}")([c for c in FEATURE_SETS["evidence_v2_context"] if c not in _drop])
 
 
 # New - 2026-11-12
@@ -324,11 +328,30 @@ def concat_tables(tables: Dict[str, pd.DataFrame]) -> pd.DataFrame:
     return df
 
 
+# New - 2026-11-20: several evidence tables of the same pairs; the first is the base, a later one adds the columns it alone has
+def read_evidence(roots: List[str], names: List[str], tuples: str) -> pd.DataFrame:
+    table = read_tables(roots, names[0], "backbone", tuples, "pairs.csv")
+    for name in names[1:]:
+        more = read_tables(roots, name, "backbone", tuples, "pairs.csv")
+        assert not table.duplicated(KEYS).any() and not more.duplicated(KEYS).any(), f"duplicate pair rows in '{names[0]}' or '{name}'"
+        added = [c for c in more.columns if c not in table.columns]
+        assert added, f"evidence '{name}' adds no column to '{names[0]}'"
+        merged = table.merge(more[KEYS + added], on=KEYS, how="left", validate="one_to_one", indicator=True)
+        missing = int((merged["_merge"] != "both").sum())
+        assert missing == 0 and len(more) == len(table), (
+            f"evidence '{name}' has {len(more)} pairs and '{names[0]}' has {len(table)}; {missing} pairs of the first are "
+            "not in the second. Compute both for the same tuples.")
+        table = merged.drop(columns="_merge")
+    return table
+
+
 # New - 2026-11-12
-def load_joined(errors_roots: List[str], evidence_roots: List[str], errors: str, evidence: str,
+def load_joined(errors_roots: List[str], evidence_roots: List[str], errors: str, evidence: Union[str, List[str]],
                 tuples_names: List[str]) -> pd.DataFrame:
-    return concat_tables({t: join_tables(read_tables(errors_roots, errors, t, "pairs.csv"),
-                                         read_tables(evidence_roots, evidence, "backbone", t, "pairs.csv"))
+    # New - 2026-11-20: 'evidence' names one evidence table, or several that are joined on the pair keys
+    names = [evidence] if isinstance(evidence, str) else list(evidence)
+    assert names, "name at least one evidence table"
+    return concat_tables({t: join_tables(read_tables(errors_roots, errors, t, "pairs.csv"), read_evidence(evidence_roots, names, t))
                           for t in tuples_names})
 
 

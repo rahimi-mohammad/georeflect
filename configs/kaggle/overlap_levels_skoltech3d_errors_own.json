@@ -1,0 +1,19 @@
+{
+ "account": "own",
+ "machine": "cpu",
+ "internet": false,
+ "pip": [],
+ "dataset_sources": [],
+ "kernel_sources": [
+  "georeflect-overlap-levels-skoltech3d-prep-own",
+  "georeflect-overlap-levels-skoltech3d-backbones-own"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/measure_errors.py --config configs/errors/vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4.json --tuples configs/tuples/skoltech3d_width_518__camera_tis_right__light_ambient_best__depth_stl_clean_rec__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --backbone-roots /kaggle/input/**/out/backbone --data-roots /kaggle/input --out-root {OUT}/errors"
+   }
+  ]
+ ]
+}

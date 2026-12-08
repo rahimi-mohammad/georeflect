@@ -1,0 +1,70 @@
+{
+ "account": "own",
+ "machine": "gpu_t4x2",
+ "internet": true,
+ "pip": [
+  "--no-deps git+https://github.com/facebookresearch/vggt-omega@48b23c8ce72c9a8fcf987f0d7f43d8e4870759f6",
+  "einops"
+ ],
+ "dataset_sources": [
+  "vggt-omega-1b-416-reproduce",
+  "georeflect-overlap-levels-vggt-tracks"
+ ],
+ "kernel_sources": [
+  "georeflect-overlap-levels-tuples-own",
+  "georeflect-scannetpp-518-prep-own-wave1",
+  "georeflect-scannetpp-518-prep-own-wave2"
+ ],
+ "steps": [
+  [
+   {
+    "gpu": 0,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_omega_1b_416_reproduce__fp16__no_tracks.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --data-roots /kaggle/input --checkpoint-roots /kaggle/input --out-root /tmp/omega_geometry --shard 0 --num-shards 2"
+   },
+   {
+    "gpu": 1,
+    "cmd": "scripts/run_backbone.py --config configs/backbone/vggt_omega_1b_416_reproduce__fp16__no_tracks.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --data-roots /kaggle/input --checkpoint-roots /kaggle/input --out-root /tmp/omega_geometry --shard 1 --num-shards 2"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/attach_tracks.py --config configs/tracks_of/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --backbone-roots /kaggle/input /tmp/omega_geometry --out-root {OUT}/backbone"
+   }
+  ],
+  [
+   {
+    "gpu": null,
+    "cmd": "scripts/measure_errors.py --config configs/errors/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__tau_vis_0.5__ref_tol_0.05__outlier_px_4.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --backbone-roots {OUT}/backbone --data-roots /kaggle/input --out-root {OUT}/errors"
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --source backbone --backbone-roots {OUT}/backbone --data-roots /kaggle/input --out-root {OUT}/evidence_vggt_omega_shape_pnp_dense_photo_shard_0 --shard 0 --num-shards 3",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --source backbone --backbone-roots {OUT}/backbone --data-roots /kaggle/input --out-root {OUT}/evidence_vggt_omega_shape_pnp_dense_photo_shard_1 --shard 1 --num-shards 3",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_shape_pnp_dense_photo.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --source backbone --backbone-roots {OUT}/backbone --data-roots /kaggle/input --out-root {OUT}/evidence_vggt_omega_shape_pnp_dense_photo_shard_2 --shard 2 --num-shards 3",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   },
+   {
+    "gpu": null,
+    "cmd": "scripts/compute_evidence.py --config configs/evidence/vggt_omega_1b_416_reproduce__fp16__tracks_of_vggt_1b__fp16__grid_256__track_iters_4__known_intrinsics__tau_vis_0.5__usac_accurate_1px__parallax_1deg__plus_normals.json --tuples configs/tuples/scannetpp_nvs_sem_val_width_518__frames_60__n_2__overlap_pct_5_15__15_35__40_60__65_85__85_100__300_pairs_each__seed_0.json --source backbone --backbone-roots {OUT}/backbone --data-roots /kaggle/input --out-root {OUT}/evidence_vggt_omega_normals_shard_0 --shard 0 --num-shards 1",
+    "env": {
+     "OMP_NUM_THREADS": "1"
+    }
+   }
+  ]
+ ]
+}
